@@ -1,4 +1,5 @@
-import {esc,math,dictionary} from './article.js'
+import {esc,math,dictionary,sheetBar} from './article.js'
+import {symbolStrip,typography,readingControls,floatingFigure} from './reading_tools.js'
 import {icon} from './icons.js'
 import {highlights,chooseBoard} from './highlights.js'
 import {address,available,action,config,runAction,call,withKey,enginePill,harnessProgress,read,terminology,exportsHTML,sourceTag} from './bilingual_workshop.js'
@@ -79,7 +80,7 @@ function mediaMarkup(b){
   return out+(fallback?img:`<div class="bi-crop" hidden>${img}</div>`)
 }
 
-function blockHTML(b,s,num,mark){
+function blockHTML(b,s,num,mark,symbols){
   const media=Object.hasOwn(kinds,b.kind),id=esc(b.block_id)
   const editable=b.edited_manually||b.retranslated_thinking
   const tools=`<div class="bi-tools">
@@ -87,6 +88,7 @@ function blockHTML(b,s,num,mark){
      <div class="bi-refine">${button('think','Thinking 精修','bulb')}${button('edit','手动微调','edit')}</div>
      ${b.crop_url&&b.render_mode!=='crop_fallback'?button('crop','核对原切片','eye'):''}
      ${b.kind==='figure'&&b.img_url?button('gallery','画廊灯箱','grid'):''}
+     ${['figure','table'].includes(b.kind)?'<button data-bi="pip" aria-pressed="false">悬浮伴读</button>':''}
      ${b.latex?button('copy','复制 LaTeX','copy'):''}
      ${b.img_url||b.latex||b.render_mode==='crop_fallback'&&b.crop_url?button('pin','钉入专题','pin'):''}
      ${openPage(b.page)}</div>`
@@ -96,7 +98,8 @@ function blockHTML(b,s,num,mark){
     return `<div ${common}>${tools}${pair(b.en_md,b.zh_md,attrs,'bi-body-pair',mark())}</div>`
   }
   const toggles=b.kind==='table'&&b.render_mode==='table'?`<div class="bi-seg">${['中文表','双语对照','英文原表'].map((n,i)=>`<button data-table="${['zh','both','en'][i]}" aria-pressed="${!i}">${n}</button>`).join('')}</div>`:''
-  return `<figure ${common}><header><b>${esc(b.label||'Equation '+b.eq_num)}</b>${toggles}${tools}</header>${mediaMarkup(b)}</figure>`
+  const strip=b.kind==='equation'&&b.latex?symbolStrip(b.latex,symbols):''
+  return `<figure ${common}><header><b>${esc(b.label||'Equation '+b.eq_num)}</b>${toggles}${tools}</header>${mediaMarkup(b)}${strip}</figure>`
 }
 function frontMatter(d,terms){
   const m=d.meta
@@ -130,7 +133,7 @@ function referenceEvents(ctx,article,scroll,getEdition,go,on){
   document.body.append(pop)
   let timer,target
   function hide(){pop.hidden=true;target=null;clearTimeout(timer)}
-  const delay=()=>{clearTimeout(timer);timer=setTimeout(hide,230)}
+  const delay=()=>{if(innerWidth<=760)return;clearTimeout(timer);timer=setTimeout(hide,230)}
   function resolve(key){
     const [type,n]=key.split(':'),d=getEdition()
     if(type==='ref'){
@@ -148,28 +151,44 @@ function referenceEvents(ctx,article,scroll,getEdition,go,on){
   function show(btn){
     if(!btn||!getSelection().isCollapsed)return
     clearTimeout(timer)
-    const info=resolve(btn.dataset.ref)
+    const sym=getEdition().terminology?.symbols?.[btn.dataset.eqSym]
+    const info=sym?{html:`<div class="bi-symbol-name">${math(sym.symbol_latex)}</div>
+      <b>${esc(sym.meaning_zh)}</b><p lang="en">${esc(sym.meaning_en)}</p>
+      <p>数域 / 维度　${ctx.rich(sym.domain||'未注明')}</p>`}:resolve(btn.dataset.ref)
     if(!info)return
     ctx.hideTerm();target=btn;pop.hidden=false
-    pop.innerHTML=info.html+`<button data-preview-jump>定位原处 ${icon('arrow-right',14)}</button>`
-    pop.onclick=e=>{if(e.target.closest('button')){hide();go(info.jump)}}
+    pop.classList.toggle('bi-symbol-card',!!sym)
+    pop.innerHTML=sheetBar+info.html+(sym?'<button data-copy-symbol>复制符号 LaTeX</button>':`<button data-preview-jump>定位原处 ${icon('arrow-right',14)}</button>`)
+    pop.scrollTop=0
+    pop.onclick=e=>{
+      if(e.target.closest('[data-copy-symbol]'))return ctx.copy(sym.symbol_latex)
+      if(e.target.closest('button'))hide()
+      if(e.target.closest('[data-preview-jump]'))go(info.jump)
+    }
     const place=()=>{
       if(target!==btn)return
       const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight
-      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-30))+'px'
+      const strip=btn.closest('.bi-eq-syms')
+      if(strip&&btn===strip.querySelector('button')&&r.left>w+24){
+        pop.style.left=r.left-w-8+'px'
+        pop.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-8))+'px'
+        return
+      }
+      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-(sym?w/2:30)))+'px'
       pop.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+h+16<innerHeight?r.bottom+8:r.top-h-8))+'px'
     }
     place()
     const img=pop.querySelector('img')
     if(img)img.onload=place
   }
-  on(article,'pointerover',e=>{if(!e.buttons)show(e.target.closest('.bi-ref'))})
-  on(article,'focusin',e=>show(e.target.closest('.bi-ref')))
-  on(article,'pointerout',e=>{if(e.target.closest('.bi-ref'))delay()})
+  const selector='.bi-ref,[data-eq-sym]'
+  on(article,'pointerover',e=>{if(!e.buttons&&e.pointerType!=='touch')show(e.target.closest(selector))})
+  on(article,'focusin',e=>show(e.target.closest(selector)))
+  on(article,'pointerout',e=>{if(e.target.closest(selector))delay()})
   on(article,'click',e=>{
-    const btn=e.target.closest('.bi-ref')
+    const btn=e.target.closest(selector)
     if(!btn||e.target.closest('[data-hl]')||!getSelection().isCollapsed)return
-    if(/^(ref|foot):/.test(btn.dataset.ref))show(btn)
+    if(innerWidth<=760||btn.hasAttribute('data-eq-sym'))show(btn)
     else{const info=resolve(btn.dataset.ref);if(info){hide();go(info.jump)}}
   })
   on(pop,'pointerenter',()=>clearTimeout(timer));on(pop,'pointerleave',delay)
@@ -237,9 +256,12 @@ export function bilingualReader(root,ctx,params){
     <div class="bi-reader-controls" hidden><div>${button('toc','目录','panel-left')}<button data-bi="terms" aria-label="本篇符号与术语表">${icon('glossary',14)}<span>本篇符号与</span>术语表</button>
       <button data-mark-read aria-pressed="${record.status==='done'}">${record.status==='done'?'已精读':'标为已读'}</button></div>
       <div class="bi-seg">${Object.entries(formats).map(([k,label])=>`<button data-layout-choice="${k}" aria-pressed="${k===layout}">${icon(k==='side'?'columns':k==='stack'?'layers':'book',14)}${label}</button>`).join('')}</div>
-      <div>${handoffButton}<button data-bi="notes" aria-label="高亮与笔记">${icon('pen',14)}<span>高亮与</span>笔记</button><details class="bi-export"><summary>${icon('download',15)} 导出 ${icon('chevron-down',12)}</summary>
+      <div>${typography}${handoffButton}<button data-bi="notes" aria-label="高亮与笔记">${icon('pen',14)}<span>高亮与</span>笔记</button><details class="bi-export"><summary>${icon('download',15)} 导出 ${icon('chevron-down',12)}</summary>
       <div>${exportsHTML(id)}${button('print','打印 / 导出 PDF','file')}</div></details></div></div>
     <div class="bi-progress" hidden></div><div class="bi-stage">
+      <div class="bi-reading-bar" aria-hidden="true"></div>
+      <button class="bi-exit-focus" data-bi="focus-exit">退出专注 (F)</button>
+      <div class="bi-back" hidden><button class="bi-back-pill" title="返回刚才位置 (B)"></button><button aria-label="清除回跳记录">×</button></div>
       <nav class="bi-toc" aria-label="全文章节与图表" hidden></nav>
       <div class="bi-scroll"><article class="bi-article"><div class="boot">正在打开译本…</div></article></div>
       <aside class="bi-notebook" hidden><header><b>研读笔记</b>${button('notes','关闭','x')}</header><div class="hl-overview"></div>
@@ -248,23 +270,53 @@ export function bilingualReader(root,ctx,params){
   const el=$('.bi-reader'),article=$('.bi-article'),scroll=$('.bi-scroll'),toc=$('.bi-toc'),notes=$('.bi-notebook')
   const progress=$('.bi-progress'),tools=$('.bi-reader-controls')
   const attach=()=>{ctx.state.docs[id]=record;ctx.save()}
+  const bar=$('.bi-reading-bar'),backBox=$('.bi-back'),backPill=$('.bi-back-pill'),history=[]
+  let dirty=false,passiveTop=0
+  function heading(node){
+    const name=node?.closest('.bi-section')?.querySelector('.bi-heading span')?.firstChild?.textContent.trim()
+    if(name)return name
+    const key=node?.dataset.key||''
+    return key.startsWith('ref')?'参考文献':key.startsWith('foot')?'脚注':'题录与摘要'
+  }
+  function showHistory(){
+    backBox.hidden=!history.length
+    if(history.length)backPill.textContent='↩ 返回刚才位置 · '+history.at(-1).label.slice(0,18)
+  }
+  function back(){
+    const spot=history.pop()
+    if(spot)scroll.scrollTo({top:spot.scrollTop,behavior:'smooth'})
+    showHistory()
+  }
+  on(backPill,'click',back)
+  on(backBox.lastElementChild,'click',()=>{history.length=0;showHistory()})
   const go=(key,behavior='smooth')=>{
     const node=byKey(article,key)
     if(!node)return ctx.toast('当前章节尚未译完')
     if(innerWidth<950)toc.hidden=true
-    scroll.scrollTo({top:scroll.scrollTop+node.getBoundingClientRect().top-scroll.getBoundingClientRect().top-22,behavior})
+    const prev=scroll.scrollTop
+    const top=Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,prev+node.getBoundingClientRect().top-scroll.getBoundingClientRect().top-22))
+    if(behavior==='smooth'&&Math.abs(top-prev)>scroll.clientHeight*.45){
+      if(history.length>=20)history.shift()
+      history.push({scrollTop:prev,label:heading(topNode())})
+      showHistory()
+    }
+    scroll.scrollTo({top,behavior})
   }
+  const pip=floatingFigure(el,on,go)
+  readingControls(ctx,el,cfg,on,preserve,go,back)
   function topNode(){
     const y=scroll.getBoundingClientRect().top+30
     return [...article.querySelectorAll('[data-key]')].findLast(n=>n.getBoundingClientRect().top<y)
   }
   function remember(){
     if(!edition||original)return
+    const ratio=Math.min(1,Math.max(0,scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight)))
+    bar.style.transform=`scaleX(${ratio})`
     const node=topNode()
     if(!node)return
     const offset=scroll.getBoundingClientRect().top-node.getBoundingClientRect().top
-    lastSpot={key:node.dataset.key,offset:Math.round(offset)}
-    const key=node.closest('.bi-section')?.dataset.key||node.dataset.key
+    lastSpot={key:node.dataset.key,offset:Math.round(offset),heading:heading(node),pct:Math.round(100*ratio)}
+    const key=node.closest('.bi-section')?.dataset.key||node.dataset.key.replace(/^ref:.*$/,'refs').replace(/^foot:.*$/,'footnotes')
     for(const item of toc.querySelectorAll('[data-jump-to]'))item.classList.toggle('bi-current',item.dataset.jumpTo===key)
   }
   function preserve(fn,initial=false){
@@ -272,12 +324,15 @@ export function bilingualReader(root,ctx,params){
     const node=initial?null:topNode(),y=node?.getBoundingClientRect().top
     fn()
     if(node?.isConnected)scroll.scrollTop+=node.getBoundingClientRect().top-y
+    passiveTop=scroll.scrollTop
+    if(!frame)frame=requestAnimationFrame(()=>{frame=null;remember()})
   }
   function saveSpot(){
-    if(!lastSpot)return
+    if(!dirty||!lastSpot)return
+    dirty=false
     const pos=record.position??={}
     if(pos.bilingual?.key!==lastSpot.key||pos.bilingual?.offset!==lastSpot.offset){
-      pos.bilingual=lastSpot;attach()
+      pos.bilingual={...lastSpot,ts:Date.now()};attach()
     }
   }
   function pdf(page=1){
@@ -335,8 +390,12 @@ export function bilingualReader(root,ctx,params){
       field.oninput=()=>{record.note=field.value;attach()}
       on(scroll,'scroll',()=>{
         if(!frame)frame=requestAnimationFrame(()=>{frame=null;remember()})
+        if(scroll.scrollTop===passiveTop)return
+        passiveTop=scroll.scrollTop
+        dirty=true
         clearTimeout(saveTimer);saveTimer=setTimeout(saveSpot,650)
       },{passive:true})
+      on(window,'resize',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=null;remember()})})
     }
     let changed=false
     preserve(()=>{
@@ -350,7 +409,7 @@ export function bilingualReader(root,ctx,params){
         const parts=s.blocks.map(b=>{
           const order=index++
           blocks.set(b.block_id,{b,s,order})
-          return blockHTML(b,s,order,mark)
+          return blockHTML(b,s,order,mark,d.terminology?.symbols)
         })
         byKey(article,s.id).innerHTML=`<${tag} class="bi-heading"><span>${esc(title(s))} ${openPage(s.page_start)}</span><small lang="en">${esc(s.title_en)}</small></${tag}>`+parts.join('')
         mounted.add(s.id)
@@ -372,7 +431,7 @@ export function bilingualReader(root,ctx,params){
         highlighter.paint()
         remember()
       }
-    },initial&&innerWidth<=760)
+    },initial)
     if(initial){
       const pos=record.position?.bilingual
       Promise.all([document.fonts.ready,...[...article.querySelectorAll('img')].map(im=>im.decode().catch(()=>{}))]).then(()=>{
@@ -383,7 +442,11 @@ export function bilingualReader(root,ctx,params){
           const block=d.sections.flatMap(s=>s.blocks).find(b=>b.page>=Number(params.page))
           if(block&&+params.page>1)go(block.block_id,'instant')
         }
-        else if(pos&&byKey(article,pos.key)&&scroll.scrollTop===0)scroll.scrollTop=byKey(article,pos.key).getBoundingClientRect().top-scroll.getBoundingClientRect().top+pos.offset
+        else if(pos&&byKey(article,pos.key)&&scroll.scrollTop===0){
+          scroll.scrollTop=byKey(article,pos.key).getBoundingClientRect().top-scroll.getBoundingClientRect().top+pos.offset
+          if(pos.pct>5)ctx.toast(`已续读至 ${pos.heading||'上次位置'} · ${pos.pct}%`)
+        }
+        passiveTop=scroll.scrollTop
         remember()
       })
     }
@@ -508,6 +571,7 @@ export function bilingualReader(root,ctx,params){
     if(!node)return
     const entry=blocks.get(node.dataset.key)
     const {b,s,order}=entry
+    if(act==='pip')return pip(btn,b,node.querySelector('.bi-table-body'))
     if(a.table){
       node.querySelectorAll('[data-table]').forEach(t=>t.setAttribute('aria-pressed',t===btn))
       node.querySelector('.bi-table-body').innerHTML=tableMarkup(b,a.table);return
@@ -534,7 +598,7 @@ export function bilingualReader(root,ctx,params){
         }
         if(signal.aborted)return
         Object.assign(b,changed)
-        node.outerHTML=blockHTML(b,s,order,dictionary(ctx,id))
+        node.outerHTML=blockHTML(b,s,order,dictionary(ctx,id),edition.terminology?.symbols)
         mountDerivations(ctx,article,'bilingual',id,edition)
         highlighter.paint()
       })
@@ -545,6 +609,7 @@ export function bilingualReader(root,ctx,params){
   load().catch(e=>{if(!signal.aborted)article.innerHTML=`<div class="boot">${esc(e.message)}</div>`})
   return ()=>{
     control.abort();clearTimeout(timer);clearTimeout(saveTimer);cancelAnimationFrame(frame)
+    document.body.classList.remove('is-focus-reading')
     saveSpot();highlighter?.dispose();closePreview?.()
   }
 }

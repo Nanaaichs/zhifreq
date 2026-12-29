@@ -17,6 +17,7 @@ img{max-width:100%}
 .ico{display:inline-block;vertical-align:-.18em;flex:none}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 32%,transparent) transparent}
 [hidden]{display:none!important}
+.reading-sheet-top{display:none}
 ::selection{background:color-mix(in srgb,var(--accent) 19%,transparent)}
 .muted,.boot{color:var(--muted)}
 .boot{margin:18vh auto;text-align:center}

@@ -1,4 +1,38 @@
 const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s‐‑–—_-]+/gu,'')
+function recent(ctx){
+  const last=ctx.state.prefs.lastDoc
+  return Object.entries(ctx.state.docs).flatMap(([id,d])=>{
+    const p=d.position||{},b=p.bilingual
+    if(!Object.keys(p).length&&!['reading','done'].includes(d.status))return []
+    const ts=Math.max(+p.ts||0,+b?.ts||0)
+    const row=ctx.shelf?.find(r=>r.id===id)
+    if(!ctx.byId[id]&&!row)return []
+    const at=b?.key&&(!p.ts||b.ts>=p.ts)?[b.heading||'双语全文',b.pct!=null?b.pct+'%':'']:
+      [p.heading,p.page?'p.'+p.page:'']
+    const detail=[...at,d.status==='done'?'已精读':'阅读中'].filter(Boolean).join(' · ')
+    return [{type:'最近在读',title:ctx.paper(id).title_zh,detail,ts,last:id===last,open:async()=>{
+      const shelf=ctx.shelf||await ctx.refreshShelf().catch(()=>[])
+      const translated=shelf.some(s=>s.id===id&&s.status==='completed')
+      const mode=translated||b?.key||!ctx.byId[id]?'bilingual':undefined
+      ctx.go('reader',{id,...(mode?{mode}:{}),...(mode&&!b&&p.page?{page:p.page}:{})})
+    }}]
+  }).sort((a,b)=>b.ts-a.ts||Number(b.last)-Number(a.last)).slice(0,5)
+}
+function commands(ctx,q){
+  const theme=dark=>()=>{
+    ctx.closeModal()
+    if((document.documentElement.dataset.theme==='dark')!==dark)document.querySelector('#theme').click()
+  }
+  return [
+    ['夜间深墨','深色主题',theme(true)],
+    ['日间暖纸','浅色主题',theme(false)],
+    ['跨论文对比矩阵','Table I',()=>ctx.go('library',{tab:'atlas',mode:'matrix'})],
+    ['双语精译书架','文献与笔记',()=>ctx.go('library',{tab:'bilingual'})],
+    ['EE 专业数据库与基准集','前沿雷达',()=>ctx.go('radar',{tab:'databases'})],
+    ['IEEE 英文精写台','英文写作',()=>ctx.go('library',{tab:'writing'})]
+  ].filter(([title,detail])=>norm(title+detail).includes(q.slice(1)))
+    .map(([title,detail,open])=>({type:'快捷指令',title,detail,open}))
+}
 export function setupSearch(ctx,get){
   const {icon,esc,catalog,guides,roadmap}=ctx
   let sections=[],refresh
@@ -117,7 +151,9 @@ export function setupSearch(ctx,get){
       const groups=[writing,papers,terms,labs,cards,atlas,evidence,notes,sections,bilingual,gallery].map(group=>group.filter(row=>row.hay.includes(q))
         .map(row=>({...row,rank:norm(row.detail.split(' · ')[0])===q||norm(row.title)===q?0:norm(row.title).includes(q)||norm(row.detail).includes(q)?1:2})).sort((a,b)=>a.rank-b.rank))
       if(q)groups.push(graphHits(q))
-      rows=q?[...groups.flatMap(g=>g.slice(0,2)).sort((a,b)=>a.rank-b.rank),...groups.flatMap(g=>g.slice(2))]:[...papers.slice(0,3),overview,...cards.slice(0,3)]
+      if(q.startsWith('>'))rows=commands(ctx,q)
+      else if(!q)rows=[...recent(ctx),...papers.slice(0,3),overview,...cards.slice(0,3)]
+      else rows=[...groups.flatMap(g=>g.slice(0,2)).sort((a,b)=>a.rank-b.rank),...groups.flatMap(g=>g.slice(2))]
       box.innerHTML=rows.map((r,i)=>`<button data-hit="${i}" role="option"><small>${r.type}</small><span><strong>${esc(r.title)}</strong><span>${esc(r.detail)}</span></span>${icon('arrow-up-right',15)}</button>`).join('')||'<p>未找到匹配项，试试缩写或中文关键词。</p>'
       modal.querySelector('#result-count').textContent=q?rows.length+' 项匹配':'推荐研读'
       select(0)

@@ -115,11 +115,12 @@ export function markdown(ctx,text,{id,highlight=false,edition=!!id}={}){
   }
   return html.join('\n')
 }
+export const sheetBar='<div class="reading-sheet-top"><button data-sheet-close aria-label="关闭预览">关闭 ×</button></div>'
 export function articleEvents(ctx){
   const pop=document.getElementById('term-pop')
   let hideTimer,anchor
   function close(){pop.hidden=true;anchor=null}
-  function later(){clearTimeout(hideTimer);hideTimer=setTimeout(close,230)}
+  function later(){if(innerWidth<=760)return;clearTimeout(hideTimer);hideTimer=setTimeout(close,230)}
   function show(el){
     if(document.querySelector('.hl-pop:not([hidden])')||!window.getSelection().isCollapsed)return
     clearTimeout(hideTimer)
@@ -128,13 +129,14 @@ export function articleEvents(ctx){
     if(!t)return
     anchor=el
     const full=t.en+(t.abbr&&t.abbr!=='—'?' ('+t.abbr+')':'')
-    pop.innerHTML=`<div class="pop-head"><strong>${esc(t.zh)}</strong><code>${t.id}</code></div>
+    pop.innerHTML=sheetBar+`<div class="pop-head"><strong>${esc(t.zh)}</strong><code>${t.id}</code></div>
       <div class="pop-en">${esc(full)}</div><div class="pop-sym">符号　${math(t.symbol_latex)}　 ·　单位　${esc(t.unit||'—')}</div>
       <div>${rich(t.definition)}</div>
       ${t.forbidden?.length?'<div class="pop-warn">禁用译法　'+esc(t.forbidden.join('、'))+'</div>':''}
       <div class="pop-src">依据　${(t.sources||[]).map(s=>`<button data-doc="${esc(s.doc_id)}" data-jump="${Number(s.page)}">${esc(s.doc_id)} p.${Number(s.page)}</button>`).join(' ')||esc(t.source_text||'项目约定')}</div>
       <div class="pop-end"><button class="btn" id="copy-word">${icon('copy',14)}复制英文全称</button><button class="btn" data-term="${esc(t.id)}">在术语库查看辨析${icon('arrow-right',13)}</button></div>`
     pop.querySelector('#copy-word').onclick=()=>ctx.copy(full)
+    pop.querySelector('[data-sheet-close]').onclick=close
     pop.hidden=false
     const r=el.getBoundingClientRect(), b=pop.getBoundingClientRect()
     pop.style.left=Math.max(8,Math.min(innerWidth-b.width-10,r.left-24))+'px'
@@ -142,7 +144,7 @@ export function articleEvents(ctx){
   }
   document.addEventListener('pointerover',e=>{
     const a=e.target.closest('.term-mark')
-    if(a&&!e.buttons)show(a)
+    if(a&&!e.buttons&&e.pointerType!=='touch')show(a)
     else if(pop.contains(e.target))clearTimeout(hideTimer)
   })
   document.addEventListener('pointerout',e=>{if(e.target.closest('.term-mark,#term-pop'))later()})

@@ -258,7 +258,7 @@ export function reader(root, ctx, params={}) {
     savedSection=heads.filter(h=>h.getBoundingClientRect().top<=threshold).length;
     offset=savedSection?top-heads[savedSection-1].getBoundingClientRect().top:text.scrollTop;
     if(position.section!==savedSection||position.offset!==offset){
-      Object.assign(position,{section:savedSection,offset});
+      Object.assign(position,{section:savedSection,offset,heading:heads[savedSection-1]?.textContent.trim()||'题录与摘要',ts:Date.now()});
       ctx.save();
     }
     all('[data-section]').forEach(x=>x.classList.toggle('is-current',+x.dataset.section===savedSection));
@@ -328,6 +328,7 @@ export function reader(root, ctx, params={}) {
     menu.title=active?`${active.title} · p.${active.page}`:'原文章节';
     if(version) version.value=alt?'alt':'main';
     $('.rd-citation').innerHTML=citation(ctx,file);
+    if(position.page!==page||position.alt!==alt||position.anchor!==anchor)position.ts=Date.now();
     Object.assign(position,{page,alt,anchor});
     if(version) position[alt?'preprintPage':'publishedPage']=page;
     const key=[file.viewer_rel_path, page, anchor].join('|');
@@ -344,7 +345,7 @@ export function reader(root, ctx, params={}) {
       pageViewer(frame,{id,page,total:file.page_count,url,change:n=>{
         page=n;anchor=sections(doc,n)?.anchor||'top';
         pageBox.value=page;menu.value=anchor;lastFrame='';
-        Object.assign(position,{page,anchor});ctx.save();
+        Object.assign(position,{page,anchor,ts:Date.now()});ctx.save();
       }});
     } else frame.src=url+'?jump='+Date.now()+'#page='+page;
     ctx.save();
@@ -482,7 +483,7 @@ export function reader(root, ctx, params={}) {
         anchor=a.anchor;
         if(lastFrame.endsWith('|'+anchor)) return;
         page=a.page;pageBox.value=page;menu.value=anchor;
-        Object.assign(position,{page,anchor});
+        Object.assign(position,{page,anchor,ts:Date.now()});
         ctx.save();
       }
     });
