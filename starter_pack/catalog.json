@@ -1,0 +1,194 @@
+[
+  {
+    "id": "mean",
+    "domain": "estimation",
+    "subtrack": "estimation",
+    "group_label": "统计估计",
+    "group_folder": "estimation",
+    "team_label": "Zhifreq Contributors",
+    "title_en": "A Quiet Window: Estimating a Constant Level",
+    "title_zh": "窗口平均如何抑制独立噪声",
+    "title_page": 1,
+    "authors": [
+      "Zhifreq Contributors"
+    ],
+    "first_author": "Zhifreq Contributors",
+    "year": 2026,
+    "venue": "Signal Processing Notes",
+    "doi_or_arxiv": "",
+    "document_type": "paper",
+    "pub_status": "teaching",
+    "raw_rel_path": "papers/mean.pdf",
+    "viewer_rel_path": "papers/mean.pdf",
+    "alt_versions": [],
+    "cross_domains": [],
+    "page_count": 1,
+    "section_anchors": [
+      {
+        "title": "Observation model",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "title": "Error analysis",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "title": "Numerical example",
+        "level": 1,
+        "page": 1
+      }
+    ],
+    "figures": [
+      {
+        "fig_id": "fig1",
+        "fig_num": 1,
+        "page": 1,
+        "rel_path": "figures/mean/fig1.png",
+        "caption_en": "Causal averaging with a finite buffer.",
+        "caption_zh": "有限缓存中的因果窗口平均。",
+        "dpi": 240,
+        "width_pt": 248.39999999999998,
+        "width": 828,
+        "height": 241,
+        "aspect_ratio": 3.43568,
+        "white_fraction": 0.491616,
+        "palette": [
+          "#1944A3",
+          "#057C6B",
+          "#B2C0E0",
+          "#6582C1",
+          "#ABD3CD"
+        ],
+        "distinct_swatches": 5,
+        "color_family": "ieee-blue"
+      },
+      {
+        "fig_id": "fig2",
+        "fig_num": 2,
+        "page": 1,
+        "rel_path": "figures/mean/fig2.png",
+        "caption_en": "Error versus window length.",
+        "caption_zh": "均方误差随窗口长度的变化。",
+        "dpi": 240,
+        "width_pt": 250.2,
+        "width": 834,
+        "height": 654,
+        "aspect_ratio": 1.27523,
+        "white_fraction": 0.942628,
+        "palette": [
+          "#1944A3",
+          "#057C6B",
+          "#C6D3E5",
+          "#16263D",
+          "#757F8C"
+        ],
+        "distinct_swatches": 5,
+        "color_family": "ieee-blue"
+      }
+    ],
+    "figure_pages": [
+      1
+    ],
+    "table_pages": [
+      1
+    ]
+  },
+  {
+    "id": "drift",
+    "domain": "estimation",
+    "subtrack": "estimation",
+    "group_label": "统计估计",
+    "group_folder": "estimation",
+    "team_label": "Zhifreq Contributors",
+    "title_en": "The Price of Memory: Tracking a Linear Ramp",
+    "title_zh": "窗口平均跟踪线性变化的代价",
+    "title_page": 1,
+    "authors": [
+      "Zhifreq Contributors"
+    ],
+    "first_author": "Zhifreq Contributors",
+    "year": 2026,
+    "venue": "Signal Processing Notes",
+    "doi_or_arxiv": "",
+    "document_type": "paper",
+    "pub_status": "teaching",
+    "raw_rel_path": "papers/drift.pdf",
+    "viewer_rel_path": "papers/drift.pdf",
+    "alt_versions": [],
+    "cross_domains": [],
+    "page_count": 1,
+    "section_anchors": [
+      {
+        "title": "Observation model",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "title": "Error analysis",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "title": "Numerical example",
+        "level": 1,
+        "page": 1
+      }
+    ],
+    "figures": [
+      {
+        "fig_id": "fig1",
+        "fig_num": 1,
+        "page": 1,
+        "rel_path": "figures/drift/fig1.png",
+        "caption_en": "Causal averaging with a finite buffer.",
+        "caption_zh": "有限缓存中的因果窗口平均。",
+        "dpi": 240,
+        "width_pt": 248.39999999999998,
+        "width": 828,
+        "height": 241,
+        "aspect_ratio": 3.43568,
+        "white_fraction": 0.491616,
+        "palette": [
+          "#1944A3",
+          "#057C6B",
+          "#B2C0E0",
+          "#6582C1",
+          "#ABD3CD"
+        ],
+        "distinct_swatches": 5,
+        "color_family": "ieee-blue"
+      },
+      {
+        "fig_id": "fig2",
+        "fig_num": 2,
+        "page": 1,
+        "rel_path": "figures/drift/fig2.png",
+        "caption_en": "Error versus window length.",
+        "caption_zh": "均方误差随窗口长度的变化。",
+        "dpi": 240,
+        "width_pt": 250.2,
+        "width": 834,
+        "height": 654,
+        "aspect_ratio": 1.27523,
+        "white_fraction": 0.942875,
+        "palette": [
+          "#1944A3",
+          "#057C6B",
+          "#C6D3E5",
+          "#16263D",
+          "#757F8C"
+        ],
+        "distinct_swatches": 5,
+        "color_family": "ieee-blue"
+      }
+    ],
+    "figure_pages": [
+      1
+    ],
+    "table_pages": [
+      1
+    ]
+  }
+]

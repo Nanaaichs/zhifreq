@@ -1,0 +1,15 @@
+/user_data/
+/data/
+/my_pack/
+/papers/*
+!/papers/.gitkeep
+/.venv/
+/dist/
+/qa/
+__pycache__/
+*.py[cod]
+.env*
+!.env.example
+*.key
+*.pem
+.DS_Store

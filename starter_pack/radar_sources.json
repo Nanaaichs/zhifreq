@@ -1,0 +1,208 @@
+{
+  "ieee_journals": [
+    {
+      "id": "ieee_tsp",
+      "name": "IEEE TSP",
+      "title": "IEEE Transactions on Signal Processing",
+      "issns": [
+        "1053-587X",
+        "1941-0476"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Signal%20Processing%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Signal%20Processing%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    },
+    {
+      "id": "ieee_twc",
+      "name": "IEEE TWC",
+      "title": "IEEE Transactions on Wireless Communications",
+      "issns": [
+        "1536-1276",
+        "1558-2248"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Wireless%20Communications%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Wireless%20Communications%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    },
+    {
+      "id": "ieee_jssc",
+      "name": "IEEE JSSC",
+      "title": "IEEE Journal of Solid-State Circuits",
+      "issns": [
+        "0018-9200",
+        "1558-173X"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Journal%20of%20Solid-State%20Circuits%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Journal%20of%20Solid-State%20Circuits%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    },
+    {
+      "id": "ieee_tpel",
+      "name": "IEEE TPEL",
+      "title": "IEEE Transactions on Power Electronics",
+      "issns": [
+        "0885-8993",
+        "1941-0107"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Power%20Electronics%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Power%20Electronics%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    },
+    {
+      "id": "ieee_tac",
+      "name": "IEEE TAC",
+      "title": "IEEE Transactions on Automatic Control",
+      "issns": [
+        "0018-9286",
+        "1558-2523"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Automatic%20Control%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Automatic%20Control%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    },
+    {
+      "id": "ieee_taes",
+      "name": "IEEE TAES",
+      "title": "IEEE Transactions on Aerospace and Electronic Systems",
+      "issns": [
+        "0018-9251",
+        "1557-9603"
+      ],
+      "links": [
+        {
+          "label": "最新收录",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Aerospace%20and%20Electronic%20Systems%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL"
+        },
+        {
+          "label": "Early Access",
+          "url": "https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&matchBoolean=true&queryText=%28%22Publication%20Title%22%3A%22IEEE%20Transactions%20on%20Aerospace%20and%20Electronic%20Systems%22%29&returnType=SEARCH&sortType=newest&returnFacets=ALL&refinements=ContentType%3AEarly%20Access%20Articles"
+        }
+      ]
+    }
+  ],
+  "industry_and_3gpp": [
+    {
+      "id": "ee_sps",
+      "name": "IEEE SPS",
+      "description": "信号处理学会",
+      "kind": "organization",
+      "links": [
+        {
+          "label": "访问官网",
+          "url": "https://signalprocessingsociety.org/"
+        }
+      ]
+    },
+    {
+      "id": "ee_ieee802",
+      "name": "IEEE 802",
+      "description": "局域网与城域网标准委员会",
+      "kind": "organization",
+      "links": [
+        {
+          "label": "访问官网",
+          "url": "https://www.ieee802.org/"
+        }
+      ]
+    }
+  ],
+  "teams_and_repos": [
+    {
+      "id": "ee_scipy",
+      "name": "SciPy",
+      "description": "信号处理与数值计算",
+      "kind": "repo",
+      "links": [
+        {
+          "label": "访问项目",
+          "url": "https://scipy.org/"
+        }
+      ]
+    },
+    {
+      "id": "ee_ngspice",
+      "name": "Ngspice",
+      "description": "混合信号电路仿真",
+      "kind": "repo",
+      "links": [
+        {
+          "label": "访问项目",
+          "url": "https://ngspice.sourceforge.io/"
+        }
+      ]
+    },
+    {
+      "id": "ee_control",
+      "name": "Python Control",
+      "description": "反馈系统分析与设计",
+      "kind": "repo",
+      "links": [
+        {
+          "label": "访问项目",
+          "url": "https://python-control.readthedocs.io/"
+        }
+      ]
+    }
+  ],
+  "query_profiles": {
+    "estimation": {
+      "label": "统计估计",
+      "keywords": {
+        "signal estimation": 12,
+        "integrated circuit": 11,
+        "power converter": 10,
+        "state estimation": 9,
+        "channel estimation": 8,
+        "radar tracking": 7,
+        "moving average": 14,
+        "signal measurement": 13,
+        "统计估计": 10
+      },
+      "local_keywords": [
+        "统计估计"
+      ],
+      "authors": [],
+      "categories": [
+        "eess.SP",
+        "eess.SY",
+        "eess.IV",
+        "cs.IT"
+      ]
+    }
+  }
+}

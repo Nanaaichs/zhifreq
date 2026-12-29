@@ -1,0 +1,21 @@
+services:
+  zhifreq:
+    build: .
+    image: zhifreq-workbench:latest
+    ports:
+      - "${ZHIFREQ_BIND:-127.0.0.1}:${ZHIFREQ_PORT:-8765}:8765"
+    volumes:
+      - ./papers:/app/papers:ro
+      - ./my_pack:/app/my_pack
+      - ./user_data:/app/user_data
+    environment:
+      ZHIFREQ_BIND: "${ZHIFREQ_BIND:-127.0.0.1}"
+      ZHIFREQ_PORT: "${ZHIFREQ_PORT:-8765}"
+      ZHIFREQ_NAME: "${ZHIFREQ_NAME:-我的课题工作台}"
+      ZHIFREQ_PRESET: "${ZHIFREQ_PRESET:-ee_general}"
+      ZHIFREQ_DATA_DIR: "${ZHIFREQ_DATA_DIR:-}"
+      ZHIFREQ_ALLOWED_HOSTS: "${ZHIFREQ_ALLOWED_HOSTS:-}"
+      ZHIFREQ_USER: "${ZHIFREQ_USER:-zhifreq}"
+      ZHIFREQ_PASSWORD: "${ZHIFREQ_PASSWORD:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+    restart: unless-stopped

@@ -1,0 +1,327 @@
+{
+  "phrasebank": [
+    {
+      "id": "ee01",
+      "section": "abstract",
+      "move_id": "move01",
+      "move_zh": "界定目标与约束",
+      "intent_zh": "给出估计对象与资源预算",
+      "template_latex": "We estimate [quantity] from [observations] subject to [constraint].",
+      "quote_en": "We estimate the input level from noisy samples subject to a fixed memory budget.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee02",
+      "section": "abstract",
+      "move_id": "move02",
+      "move_zh": "限定结果范围",
+      "intent_zh": "指出解析结论的成立条件与代价",
+      "template_latex": "Under [assumption], [design] reduces [error component] at the cost of [tradeoff].",
+      "quote_en": "Under independent sampling noise, a longer averaging window reduces variance at the cost of greater tracking lag.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee03",
+      "section": "introduction",
+      "move_id": "move03",
+      "move_zh": "引出工程瓶颈",
+      "intent_zh": "从器件能力过渡到系统限制",
+      "template_latex": "Although [component] supports [capability], [impairment] limits [system metric].",
+      "quote_en": "Although the converter supports a high sampling rate, clock jitter limits the accuracy of high-frequency measurements.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee04",
+      "section": "introduction",
+      "move_id": "move04",
+      "move_zh": "提出可检验问题",
+      "intent_zh": "隔离混杂因素，建立同预算比较",
+      "template_latex": "This raises the question of whether [benefit] persists when [resource] is held fixed.",
+      "quote_en": "This raises the question of whether the gain persists when the pilot budget is held fixed.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee05",
+      "section": "related_work",
+      "move_id": "move05",
+      "move_zh": "按假设归类",
+      "intent_zh": "对比文献中的两类建模假设",
+      "template_latex": "Models in \\cite{[keyA]} assume [condition], whereas \\cite{[keyB]} accounts for [effect].",
+      "quote_en": "Some models assume a constant input, whereas others account for drift over the observation window.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee06",
+      "section": "related_work",
+      "move_id": "move06",
+      "move_zh": "收束研究缺口",
+      "intent_zh": "明确已有结果不能回答的问题",
+      "template_latex": "The analysis in \\cite{[key]} covers [case] but leaves [question] open.",
+      "quote_en": "The steady-state analysis covers nominal operation but leaves the response to load steps open.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee07",
+      "section": "system_model",
+      "move_id": "move07",
+      "move_zh": "建立观测模型",
+      "intent_zh": "说明信号参考面与噪声统计",
+      "template_latex": "At [reference plane], we model [observation] as the sum of [signal] and [noise].",
+      "quote_en": "At the receiver input, we model the baseband observation as the sum of the desired signal and additive white Gaussian noise.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee08",
+      "section": "system_model",
+      "move_id": "move08",
+      "move_zh": "线性化被控对象",
+      "intent_zh": "电路工作点、小信号输入与输出",
+      "template_latex": "We linearize [plant] about [operating point] to relate [input perturbation] to [output perturbation].",
+      "quote_en": "We linearize the converter about its nominal operating point to relate duty-cycle perturbations to output-voltage variations.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee09",
+      "section": "method_algorithm",
+      "move_id": "move09",
+      "move_zh": "设计反馈控制器",
+      "intent_zh": "从物理扰动引出控制律和代价",
+      "template_latex": "To suppress [disturbance], the controller uses [measurement], requiring [cost] per update.",
+      "quote_en": "To suppress bus ripple, the controller uses a filtered voltage measurement, requiring one additional state per update.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee10",
+      "section": "method_algorithm",
+      "move_id": "move10",
+      "move_zh": "比较拓扑与运算开销",
+      "intent_zh": "给出电路复用或算法复杂度的计数依据",
+      "template_latex": "Sharing [resource] across [branches] reduces [cost] from [baseline] to [proposed value].",
+      "quote_en": "Sharing one multiplier across the two filter branches reduces the multiplier count from two to one.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee11",
+      "section": "simulation_results",
+      "move_id": "move11",
+      "move_zh": "隔离仿真与失配",
+      "intent_zh": "区分标称 SPICE 仿真、工艺角和蒙特卡洛失配",
+      "template_latex": "With [bias] fixed, we compare nominal SPICE simulations with Monte Carlo runs that vary [parameter].",
+      "quote_en": "With the bias current fixed, we compare nominal SPICE simulations with Monte Carlo runs that vary transistor mismatch.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    },
+    {
+      "id": "ee12",
+      "section": "simulation_results",
+      "move_id": "move12",
+      "move_zh": "核对样机实测归因",
+      "intent_zh": "用示波器、VNA 或 SDR 实测区分模型误差与测量链影响",
+      "template_latex": "To test whether [effect] explains [discrepancy], we repeat [measurement] after [calibration step].",
+      "quote_en": "To test whether fixture loss explains the discrepancy, we repeat the prototype measurement after moving the VNA reference planes to the device ports.",
+      "domain": "",
+      "origin": "original",
+      "license": "MIT"
+    }
+  ],
+  "genres": {
+    "abstract": {
+      "title_zh": "摘要",
+      "word_range": [
+        170,
+        210
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "introduction": {
+      "title_zh": "引言",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "related_work": {
+      "title_zh": "相关工作",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "system_model": {
+      "title_zh": "系统模型",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "algorithm_complexity": {
+      "title_zh": "算法与复杂度",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "simulation_results": {
+      "title_zh": "实验结果",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    },
+    "conclusion": {
+      "title_zh": "结论",
+      "word_range": [
+        100,
+        400
+      ],
+      "target_sentence_words": 25,
+      "required_elements": [
+        "研究对象",
+        "成立条件",
+        "证据范围"
+      ],
+      "red_lines": [
+        "只报告已核对的结果，避免夸大适用范围"
+      ],
+      "scope": "单节"
+    }
+  },
+  "showcases": [
+    {
+      "id": "drift_example",
+      "title_zh": "窗口跟踪",
+      "genre": "abstract",
+      "domain": "estimation",
+      "scenario_zh": "练习片段 · 说明随机噪声与跟踪滞后的权衡",
+      "mode": "zh_to_en",
+      "draft_text": "本文跟踪加性高斯白噪声（AWGN）下的基带斜坡信号。延长移动平均（MA）窗口能抑制噪声，但仅凭输出信噪比（SNR）无法判断跟踪滞后。",
+      "latex_en": "We track a baseband ramp in additive white Gaussian noise (AWGN). A longer moving average (MA) suppresses noise, but the output signal-to-noise ratio (SNR) alone misses the lag.",
+      "doc_ids": [],
+      "cite_keys": [],
+      "lint_report": {
+        "issues": [],
+        "hard_count": 0,
+        "soft_count": 0,
+        "word_count": 28,
+        "sentence_count": 2,
+        "math_count": 0,
+        "cite_keys": [],
+        "passed": true
+      },
+      "bibtex_bundle": "",
+      "sentence_pairs": [
+        {
+          "source_zh_or_draft": "本文跟踪加性高斯白噪声（AWGN）下的基带斜坡信号。延长移动平均（MA）窗口能抑制噪声，但仅凭输出信噪比（SNR）无法判断跟踪滞后。",
+          "target_en": "We track a baseband ramp in additive white Gaussian noise (AWGN). A longer moving average (MA) suppresses noise, but the output signal-to-noise ratio (SNR) alone misses the lag.",
+          "upgrade_note_zh": "先定义估计对象，随后说明加长窗口的收益和代价。"
+        }
+      ]
+    }
+  ],
+  "notation_templates": [
+    {
+      "id": "matrices_hermitian",
+      "title_zh": "矩阵、共轭转置与复高斯分布",
+      "latex": "\\emph{Notations}: Bold lowercase and uppercase letters denote vectors and matrices, respectively. The operators $(\\cdot)^\\top$, $(\\cdot)^H$, and $\\|\\cdot\\|_F$ denote the transpose, Hermitian transpose, and Frobenius norm, respectively. Expectation is denoted by $\\mathbb{E}[\\cdot]$, and $\\mathcal{CN}(\\mathbf{0},\\mathbf{R})$ denotes a circularly symmetric complex Gaussian distribution with covariance $\\mathbf{R}$.",
+      "zh": "粗体小写和大写分别表示向量与矩阵。区分转置、共轭转置与 Frobenius 范数，圆对称复高斯向量的均值为零。"
+    },
+    {
+      "id": "phasors_fourier",
+      "title_zh": "复相量、傅里叶变换与卷积",
+      "latex": "\\emph{Notations}: We use $j=\\sqrt{-1}$ and represent a sinusoid by $x(t)=\\mathrm{Re}\\{X e^{j\\omega t}\\}$, where $X$ is its peak phasor. The operator $\\mathcal{F}$ denotes the continuous-time or discrete-time Fourier transform, as determined by the argument. The symbol $*$ denotes linear convolution.",
+      "zh": "相量取峰值约定。傅里叶变换按自变量区分连续时间与离散时间，星号表示线性卷积。"
+    },
+    {
+      "id": "laplace_statespace",
+      "title_zh": "传递函数、工作点与小信号",
+      "latex": "\\emph{Notations}: With zero initial conditions, $H(s)$ and $H(z)$ denote the continuous- and discrete-time transfer functions, respectively. We write the state as $x(t)=X_0+\\hat{x}(t)$, where $X_0$ is the steady-state operating point and $\\hat{x}(t)$ is a small perturbation about that point.",
+      "zh": "传递函数取零初始条件。带帽变量表示稳态工作点附近的小信号扰动。"
+    },
+    {
+      "id": "decibel_metrics",
+      "title_zh": "分贝、等阻抗电压比与绝对功率",
+      "latex": "\\emph{Notations}: Power ratios are expressed as $10\\log_{10}(P_2/P_1)$ in decibels. For equal real impedances, the corresponding voltage gain is $20\\log_{10}(\\lvert V_2/V_1\\rvert)$. Absolute power in $\\mathrm{dBm}$ is referenced to $1\\,\\mathrm{mW}$.",
+      "zh": "功率比取十倍常用对数。相同纯电阻条件下电压幅值比取二十倍常用对数。dBm 以 1 mW 为参考。"
+    }
+  ]
+}

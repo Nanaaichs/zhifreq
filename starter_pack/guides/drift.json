@@ -1,0 +1,79 @@
+{
+  "id": "drift",
+  "tier": "core",
+  "difficulty": "foundation",
+  "reading_time_min": 5,
+  "tags": [
+    "统计估计"
+  ],
+  "one_liner": "本文跟踪加性高斯白噪声（AWGN）下的基带斜坡信号。延长移动平均（MA）窗口能抑制噪声，但仅凭输出信噪比（SNR）无法判断跟踪滞后。",
+  "core_intuition": "窗口内样本的平均年龄为 $(K-1)/2$，偏差为 $-0.1(K-1)$。偏差平方与方差 $1/K$ 之和给出均方误差。",
+  "io_pipeline": {
+    "inputs": [
+      "最近 K 个读数"
+    ],
+    "architecture": "K 抽头等权因果 FIR 滤波器",
+    "outputs": [
+      "当前电平估计"
+    ],
+    "loss_and_training": "解析均方误差，无训练"
+  },
+  "assumption_radar": {
+    "synchronization": "等间隔采样",
+    "channel_and_pilots": "独立的加性高斯白噪声（AWGN），无导频",
+    "snr_and_priors": "电平每个样本上升 0.2 个单位。加性误差独立、均值为零且方差为 1。沿用文献 [1] 中的因果平均方法。",
+    "compute_and_latency": "缓存 K 个样本",
+    "fatal_blind_spots": [
+      "在所测整数窗口中，取 4 个样本时误差最小。取 8 个样本虽可进一步降低噪声方差，但偏差平方增至两倍以上。"
+    ]
+  },
+  "reading_navigation": {
+    "must_read": [
+      {
+        "label": "Observation model",
+        "page": 1
+      },
+      {
+        "label": "Error analysis",
+        "page": 1
+      },
+      {
+        "label": "Numerical example",
+        "page": 1
+      }
+    ],
+    "skippable_on_first_pass": [],
+    "key_equations": [
+      {
+        "label": "因果移动平均",
+        "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+        "page": 1,
+        "meaning": "当前及之前共 K 次读数等权相加。"
+      }
+    ]
+  },
+  "standard_alignment": {
+    "level": "theoretical",
+    "standards_referenced": [],
+    "commentary": "请单独核对适用规范。"
+  },
+  "critical_review": {
+    "true_gain_source": "窗口内样本的平均年龄为 $(K-1)/2$，偏差为 $-0.1(K-1)$。偏差平方与方差 $1/K$ 之和给出均方误差。",
+    "hype_vs_reality": "在所测整数窗口中，取 4 个样本时误差最小。取 8 个样本虽可进一步降低噪声方差，但偏差平方增至两倍以上。",
+    "phd_research_hooks": [
+      "若样本相关，加长窗口还能降低多少方差？"
+    ]
+  },
+  "lineage": {
+    "prerequisites": [],
+    "successors": [],
+    "competitors": []
+  },
+  "glossary_terms": [
+    "C01",
+    "C02",
+    "C03",
+    "C05",
+    "C11"
+  ]
+}

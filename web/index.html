@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知频研读 · 无线通信论文工作台</title>
+<link rel="preload" href="/api/corpus?pack=1" as="fetch" crossorigin>
+<link rel="preload" href="/api/user-state" as="fetch" crossorigin>
+<link rel="preload" href="/api/custom-glossary" as="fetch" crossorigin>
+<link rel="modulepreload" href="/web/vendor/katex/katex.js">
+<link rel="modulepreload" href="/web/app.js">
+<link rel="modulepreload" href="/web/article.js">
+<link rel="modulepreload" href="/web/icons.js">
+<link rel="modulepreload" href="/web/roadmap.js">
+<link rel="modulepreload" href="/web/search.js">
+<link rel="icon" href="/web/mark.svg">
+<link rel="stylesheet" href="/web/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/web/base.css">
+<link rel="stylesheet" href="/web/roadmap.css">
+<link rel="stylesheet" href="/web/lineage.css">
+<link rel="stylesheet" href="/web/article.css">
+<template id="desk-styles">
+<link rel="stylesheet" href="/web/reader.css">
+<link rel="stylesheet" href="/web/collections.css">
+<link rel="stylesheet" href="/web/highlights.css">
+<link rel="stylesheet" href="/web/pinboard.css">
+<link rel="stylesheet" href="/web/atlas.css">
+<link rel="stylesheet" href="/web/radar.css">
+<link rel="stylesheet" href="/web/bilingual.css">
+</template>
+<script type="module" src="/web/app.js"></script>
+</head>
+<body>
+<header id="bar"></header>
+<main id="workspace" tabindex="-1"><div class="boot">正在整理研读资料…</div></main>
+<div id="hint" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<aside id="term-pop" hidden></aside>
+</body>
+</html>

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "mean",
+    "task_category": "统计估计",
+    "dataset_tags": [
+      "解析算例"
+    ],
+    "sim_setup": {
+      "carrier_and_bw": "不涉及",
+      "antenna_and_orbit": "不涉及",
+      "channel_and_dataset": "模数转换器（ADC）的采样值由恒定电平与独立零均值噪声相加得到，噪声方差为 1。因果有限冲激响应（FIR）滤波器对最近 $K$ 个样本取平均 [1]。",
+      "mobility_and_snr": "噪声方差为 1",
+      "scale_and_hardware": "缓存 K 个样本",
+      "baselines": [
+        "单样本读数"
+      ],
+      "evidence_page": 1,
+      "evidence_label": "p.1",
+      "evidence_pages": {
+        "carrier_and_bw": [
+          1
+        ],
+        "antenna_and_orbit": [
+          1
+        ],
+        "channel_and_dataset": [
+          1
+        ],
+        "mobility_and_snr": [
+          1
+        ],
+        "scale_and_hardware": [
+          1
+        ],
+        "baselines": [
+          [
+            1
+          ]
+        ]
+      }
+    },
+    "formulas": [
+      {
+        "title": "因果移动平均",
+        "kind": "信号/先验算子",
+        "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+        "usage_note": "当前及之前共 K 次读数等权相加。",
+        "page": 1
+      }
+    ],
+    "citation": {
+      "bibtex_key": "mean",
+      "bibtex": "@misc{mean,\n  author = {{Zhifreq Contributors}},\n  title = {{A Quiet Window: Estimating a Constant Level}},\n  year = {2026}\n}",
+      "ieee_text": "Zhifreq Contributors, “A Quiet Window: Estimating a Constant Level,” Signal Processing Notes, 2026."
+    }
+  },
+  {
+    "id": "drift",
+    "task_category": "统计估计",
+    "dataset_tags": [
+      "解析算例"
+    ],
+    "sim_setup": {
+      "carrier_and_bw": "不涉及",
+      "antenna_and_orbit": "不涉及",
+      "channel_and_dataset": "电平每个样本上升 0.2 个单位。加性误差独立、均值为零且方差为 1。沿用文献 [1] 中的因果平均方法。",
+      "mobility_and_snr": "噪声方差为 1",
+      "scale_and_hardware": "缓存 K 个样本",
+      "baselines": [
+        "单样本读数"
+      ],
+      "evidence_page": 1,
+      "evidence_label": "p.1",
+      "evidence_pages": {
+        "carrier_and_bw": [
+          1
+        ],
+        "antenna_and_orbit": [
+          1
+        ],
+        "channel_and_dataset": [
+          1
+        ],
+        "mobility_and_snr": [
+          1
+        ],
+        "scale_and_hardware": [
+          1
+        ],
+        "baselines": [
+          [
+            1
+          ]
+        ]
+      }
+    },
+    "formulas": [
+      {
+        "title": "因果移动平均",
+        "kind": "信号/先验算子",
+        "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+        "usage_note": "当前及之前共 K 次读数等权相加。",
+        "page": 1
+      }
+    ],
+    "citation": {
+      "bibtex_key": "drift",
+      "bibtex": "@misc{drift,\n  author = {{Zhifreq Contributors}},\n  title = {{The Price of Memory: Tracking a Linear Ramp}},\n  year = {2026}\n}",
+      "ieee_text": "Zhifreq Contributors, “The Price of Memory: Tracking a Linear Ramp,” Signal Processing Notes, 2026."
+    }
+  }
+]

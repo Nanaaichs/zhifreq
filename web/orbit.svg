@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="610" height="176" viewBox="0 0 610 176" fill="none" stroke="#30528a" stroke-width="1" stroke-linejoin="round">
+<defs>
+ <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#405b8f" stroke="none" opacity=".46"/></pattern>
+ <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L4 4" stroke-width=".55"/></pattern>
+ <pattern id="panel" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M8 0H0V6" stroke="#f2f3f6" stroke-width="1" fill="#31558e"/></pattern>
+ <g id="spark"><path d="M-4 0H4M0-4V4"/></g>
+ <g id="dish">
+   <path fill="#dfe6ed" d="M-14 0H14L6-29H-6Z"/><path d="M-9-22L11-2M9-22L-11-2M-14-4H14M-17 0H17M-7-29H7L11-20H-11Z"/>
+   <g transform="translate(0,-29) rotate(-32)">
+   <path d="M-54-28Q0 36 54-28L23-12L10 7H-10L-23-12Z" fill="#e4e8ef"/>
+   <path d="M-48-24L-12 7 0-9 12 7 48-24M-37-21L-10 5M37-21L10 5M-45-21L45-21M-24-14H24"/>
+   <path fill="url(#mesh)" d="M-54-28Q0 35 54-28Z"/>
+   <path d="M-54-28Q0 35 54-28M-39-26Q0 32 39-26M-26-24Q0 31 26-24M-13-21Q0 29 13-21M0 5V-20"/>
+   <ellipse cy="-28" rx="54" ry="9" fill="#f5f6f6"/><ellipse cy="-28" rx="48" ry="6.8" fill="url(#mesh)" stroke-width=".6"/>
+   <path d="M-47-27L0-67 47-27M-31-22L0-67 29-22M0-20V-67"/>
+   <path fill="#30528a" d="M-4-71H4L2-60H-2Z"/>
+   <path d="M-9-77Q0-84 9-77M-14-82Q0-93 14-82" stroke-width="1.3"/>
+   </g>
+ </g>
+</defs>
+<rect x="88" y="8" width="510" height="152" fill="url(#dots)" stroke="none"/>
+<g opacity=".45" stroke-width=".9"><path d="M15 145Q235-26 599 69M83 165Q299 11 577 11" stroke-dasharray="5 4"/><path d="M51 99Q284-35 589 135M5 156Q305 101 608 164"/></g>
+<g stroke-dasharray="4 4"><path d="M220 58L384 90M222 58L309 116M222 58L498 116"/></g>
+<g opacity=".74"><use href="#spark" x="140" y="89"/><use href="#spark" x="366" y="35"/><use href="#spark" x="532" y="77"/><use href="#spark" x="82" y="128"/>
+<circle cx="102" cy="73" r="3"/><circle cx="548" cy="98" r="3"/><circle cx="294" cy="32" r="2.4" fill="#30528a"/></g>
+<g transform="translate(214 50) rotate(-21)">
+ <path d="M-85-2H85V2H-85z" fill="#e2e6ec"/>
+ <path d="M-78-12H-22V12H-78ZM22-12H78V12H22Z" fill="url(#panel)"/>
+ <path d="M-50-12V12M50-12V12M-22-12L-12-4M-22 12L-12 4M22-12L12-4M22 12L12 4"/>
+ <path d="M-14-12L-8-18H14V10L8 16H-14Z" fill="#f3f5f6"/><path d="M-14-12H8V16M8-12L14-18M-9-8H3V5H-9Z" fill="url(#mesh)"/>
+ <path d="M-6 16V23H5V16M-14 23Q0 39 14 23ZM0 28V35M-6 34Q0 39 6 34"/>
+</g>
+<path d="M105 156L185 143 201 146 258 135 320 144 384 137 460 139 489 135 580 151 603 157M54 158H602M172 162H554M317 166H480" opacity=".48"/>
+<use href="#dish" transform="translate(317 151) scale(.55)"/><use href="#dish" transform="translate(526 154) scale(.69)"/><use href="#dish" transform="translate(427 157) scale(1.13)"/>
+</svg>

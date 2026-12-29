@@ -1,0 +1,9 @@
+*.sh text eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.png binary
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+.env.example text eol=lf
+*.yml text eol=lf
+scripts/docker_entry.py text eol=lf

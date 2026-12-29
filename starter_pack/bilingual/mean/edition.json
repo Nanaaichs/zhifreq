@@ -1,0 +1,210 @@
+{
+  "id": "mean",
+  "catalog_id": "mean",
+  "source_kind": "catalog",
+  "viewer_pdf_url": "/papers/mean.pdf",
+  "page_count": 1,
+  "status": "completed",
+  "progress": {
+    "total_sections": 3,
+    "completed_sections": 3,
+    "current_sections": [],
+    "updated_at": "2026-01-01T00:00:00Z",
+    "error": ""
+  },
+  "meta": {
+    "title_en": "A Quiet Window: Estimating a Constant Level",
+    "title_zh": "窗口平均如何抑制独立噪声",
+    "authors": [
+      "Zhifreq Contributors"
+    ],
+    "venue": "Signal Processing Notes",
+    "year": 2026,
+    "doi_or_arxiv": "",
+    "abstract_en": "We estimate a constant baseband level in additive white Gaussian noise (AWGN). A causal moving average (MA) improves the output signal-to-noise ratio (SNR) without increasing the sampling rate.",
+    "abstract_zh": "本文研究加性高斯白噪声（AWGN）下的恒定基带电平估计。因果移动平均（MA）无需提高采样率，就能改善输出信噪比（SNR）。",
+    "index_terms_en": "Moving average, mean squared error (MSE).",
+    "index_terms_zh": "移动平均、均方误差（MSE）。"
+  },
+  "terminology": {
+    "symbols": [
+      {
+        "symbol_latex": "K",
+        "meaning_en": "Window length",
+        "meaning_zh": "窗口长度",
+        "domain": "正整数"
+      },
+      {
+        "symbol_latex": "y_t",
+        "meaning_en": "Sample",
+        "meaning_zh": "读数",
+        "domain": "实数"
+      },
+      {
+        "symbol_latex": "\\hat{x}_t",
+        "meaning_en": "Level estimate",
+        "meaning_zh": "电平估计",
+        "domain": "实数"
+      }
+    ],
+    "novel_terms": [],
+    "matched_term_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C05",
+      "C11"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s01",
+      "number": "I",
+      "title_en": "Observation model",
+      "title_zh": "观测模型",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "Each ADC sample contains a fixed level and independent zero-mean noise of unit variance. A causal FIR filter averages the last K samples [1].",
+          "zh_md": "模数转换器（ADC）的采样值由恒定电平与独立零均值噪声相加得到，噪声方差为 1。因果有限冲激响应（FIR）滤波器对最近 $K$ 个样本取平均 [1]。",
+          "block_id": "s01b01"
+        },
+        {
+          "kind": "equation",
+          "page": 1,
+          "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+          "eq_num": "1",
+          "crop_url": "/data/bilingual/mean/crops/eq1.png",
+          "render_mode": "katex",
+          "block_id": "s01b02"
+        },
+        {
+          "kind": "figure",
+          "page": 1,
+          "img_url": "/data/bilingual/mean/crops/fig1.png",
+          "label": "Fig. 1",
+          "fig_num": "1",
+          "caption_en": "Causal averaging with a finite buffer.",
+          "caption_zh": "有限缓存中的因果窗口平均。",
+          "block_id": "s01b03"
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "number": "II",
+      "title_en": "Error analysis",
+      "title_zh": "误差分析",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "The estimate is unbiased. Independence removes all cross terms in the variance of the sum. Scaling the variance by the square of 1/K gives a mean squared error of 1/K.",
+          "zh_md": "估计无偏。独立性令求和方差的交叉项为零。将方差除以 $K^2$ 后，均方误差为 $1/K$。",
+          "block_id": "s02b01"
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "number": "III",
+      "title_en": "Numerical example",
+      "title_zh": "数值示例",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "Increasing the window from two to eight samples reduces the error by a factor of four. A shared offset would survive averaging.",
+          "zh_md": "窗口从 2 个样本增至 8 个时，误差降至原来的四分之一。若所有读数含有相同偏置，平均无法消除该偏置。",
+          "block_id": "s03b01"
+        },
+        {
+          "kind": "table",
+          "page": 1,
+          "table_num": "I",
+          "label": "Table I",
+          "caption_en": "Error at four representative window lengths",
+          "caption_zh": "四种代表性窗口长度下的误差",
+          "headers_en": [
+            "Samples",
+            "Mean squared error"
+          ],
+          "headers_zh": [
+            "样本数",
+            "均方误差"
+          ],
+          "rows_en": [
+            [
+              "1",
+              "1.000"
+            ],
+            [
+              "2",
+              "0.500"
+            ],
+            [
+              "4",
+              "0.250"
+            ],
+            [
+              "8",
+              "0.125"
+            ]
+          ],
+          "rows_zh": [
+            [
+              "1",
+              "1.000"
+            ],
+            [
+              "2",
+              "0.500"
+            ],
+            [
+              "4",
+              "0.250"
+            ],
+            [
+              "8",
+              "0.125"
+            ]
+          ],
+          "crop_url": "/data/bilingual/mean/crops/table1.png",
+          "render_mode": "table",
+          "block_id": "s03b02"
+        },
+        {
+          "kind": "figure",
+          "page": 1,
+          "img_url": "/data/bilingual/mean/crops/fig2.png",
+          "label": "Fig. 2",
+          "fig_num": "2",
+          "caption_en": "Error versus window length.",
+          "caption_zh": "均方误差随窗口长度的变化。",
+          "block_id": "s03b03"
+        }
+      ]
+    }
+  ],
+  "footnotes": [],
+  "references": [
+    {
+      "num": "1",
+      "ref_id": "ref-1",
+      "text_en": "Zhifreq Contributors, The Price of Memory: Tracking a Linear Ramp, Signal Processing Notes, 2026."
+    }
+  ]
+}

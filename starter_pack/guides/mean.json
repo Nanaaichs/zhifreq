@@ -1,0 +1,79 @@
+{
+  "id": "mean",
+  "tier": "core",
+  "difficulty": "foundation",
+  "reading_time_min": 5,
+  "tags": [
+    "统计估计"
+  ],
+  "one_liner": "本文研究加性高斯白噪声（AWGN）下的恒定基带电平估计。因果移动平均（MA）无需提高采样率，就能改善输出信噪比（SNR）。",
+  "core_intuition": "估计无偏。独立性令求和方差的交叉项为零。将方差除以 $K^2$ 后，均方误差为 $1/K$。",
+  "io_pipeline": {
+    "inputs": [
+      "最近 K 个读数"
+    ],
+    "architecture": "K 抽头等权因果 FIR 滤波器",
+    "outputs": [
+      "当前电平估计"
+    ],
+    "loss_and_training": "解析均方误差，无训练"
+  },
+  "assumption_radar": {
+    "synchronization": "等间隔采样",
+    "channel_and_pilots": "独立的加性高斯白噪声（AWGN），无导频",
+    "snr_and_priors": "模数转换器（ADC）的采样值由恒定电平与独立零均值噪声相加得到，噪声方差为 1。因果有限冲激响应（FIR）滤波器对最近 $K$ 个样本取平均 [1]。",
+    "compute_and_latency": "缓存 K 个样本",
+    "fatal_blind_spots": [
+      "窗口从 2 个样本增至 8 个时，误差降至原来的四分之一。若所有读数含有相同偏置，平均无法消除该偏置。"
+    ]
+  },
+  "reading_navigation": {
+    "must_read": [
+      {
+        "label": "Observation model",
+        "page": 1
+      },
+      {
+        "label": "Error analysis",
+        "page": 1
+      },
+      {
+        "label": "Numerical example",
+        "page": 1
+      }
+    ],
+    "skippable_on_first_pass": [],
+    "key_equations": [
+      {
+        "label": "因果移动平均",
+        "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+        "page": 1,
+        "meaning": "当前及之前共 K 次读数等权相加。"
+      }
+    ]
+  },
+  "standard_alignment": {
+    "level": "theoretical",
+    "standards_referenced": [],
+    "commentary": "请单独核对适用规范。"
+  },
+  "critical_review": {
+    "true_gain_source": "估计无偏。独立性令求和方差的交叉项为零。将方差除以 $K^2$ 后，均方误差为 $1/K$。",
+    "hype_vs_reality": "窗口从 2 个样本增至 8 个时，误差降至原来的四分之一。若所有读数含有相同偏置，平均无法消除该偏置。",
+    "phd_research_hooks": [
+      "若样本相关，加长窗口还能降低多少方差？"
+    ]
+  },
+  "lineage": {
+    "prerequisites": [],
+    "successors": [],
+    "competitors": []
+  },
+  "glossary_terms": [
+    "C01",
+    "C02",
+    "C03",
+    "C05",
+    "C11"
+  ]
+}

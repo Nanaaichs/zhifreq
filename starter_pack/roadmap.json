@@ -1,0 +1,37 @@
+{
+  "tracks": [
+    {
+      "id": "estimation",
+      "title": "统计估计",
+      "code": "Track 1",
+      "color_semantic": "indigo",
+      "positioning": "对照阅读，并在专题中汇集证据。",
+      "estimated_hours": 0.16666666666666666,
+      "milestones": [
+        {
+          "milestone_id": "m0_0",
+          "title": "窗口平均与估计误差",
+          "goal": "对照解析结果与误差曲线。",
+          "checkpoint_question": "延长窗口总会改善精度吗？",
+          "concept_card_ids": [],
+          "papers": [
+            {
+              "id": "mean",
+              "role": "anchor",
+              "why_here": "从恒定电平到时变电平，比较同一方法的边界。",
+              "takeaway_target": "解释方差与偏差的权衡。"
+            },
+            {
+              "id": "drift",
+              "role": "contrast",
+              "why_here": "从恒定电平到时变电平，比较同一方法的边界。",
+              "takeaway_target": "解释方差与偏差的权衡。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "concept_cards": [],
+  "recommended_schedules": []
+}

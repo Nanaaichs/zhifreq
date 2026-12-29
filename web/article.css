@@ -1,0 +1,55 @@
+.prose{font-family:"Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:var(--reading-size,16.5px);line-height:1.82;margin-inline:auto;width:100%;max-width:76ch;overflow-wrap:anywhere;color:var(--text)}
+.prose h1,.prose h2{font-family:var(--serif);font-weight:700}
+.prose h1{font-size:1.62em;line-height:1.52;letter-spacing:.005em;margin:0 0 .5em}
+.prose :is(h1,h2,h1+p,h1+p+p,figcaption){text-wrap:balance}
+.prose h2{font-size:1.35em;line-height:1.65;margin:2.9em 0 .76em;position:relative}
+.prose h2::before{content:"";position:absolute;top:-1.35em;inset-inline:0;border-top:1px solid var(--line)}
+.prose h3{font-size:1.07em;margin:1.6em 0 .85em}
+.prose p{margin:0 0 1.1em}
+.prose h1+p{font:italic 1.04em/1.55 Georgia,serif;color:var(--muted);margin-bottom:.7em}
+.prose h1+p+p{font-size:.81em;color:var(--muted);line-height:1.75}
+.prose h1+p+p+h2{margin-top:2.45em}
+.prose pre{padding:12px;background:var(--bg);overflow:auto}
+.prose code{font-size:.93em;background:var(--bg);border-radius:3px;padding:1px 3px}
+.prose .katex{font-size:1.05em}
+/* The newer renderer has a zero-height fast path for a two-sided \smash. */
+.katex .smash{display:inline-block;height:0;line-height:0;vertical-align:baseline}
+.prose .katex-display .katex{font-size:1.1em}
+.prose .math-block,.katex-display,.pop-sym{max-width:100%;overflow:auto;overflow-wrap:normal}
+.prose .math-block{margin:1.2em 0}
+.katex-display{padding-block:.28em}
+.prose .katex-display{margin:.45em 0}
+.katex-display>.katex{min-width:max-content}
+.prose .table-wrap{overflow:auto;margin:1em 0 1.5em}
+.prose table{border-collapse:collapse;min-width:100%;font-size:.87em;line-height:1.7;border-block:1.5px solid var(--muted)}
+.prose th,.prose td{padding:.6em .9em;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:normal}
+.prose th{background:var(--bg);white-space:nowrap}
+.prose td:last-child{min-width:14em}
+.prose td:first-child{white-space:nowrap}
+.prose tr:last-child td{border-bottom:0}
+.prose .page-link{display:inline-flex;vertical-align:middle;align-items:center;gap:3px;font:500 12px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;padding:2px 8px;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 17%,transparent);border-radius:30px;white-space:nowrap;margin:0 5px}
+.prose .page-link:hover{background:var(--accent);color:var(--paper)}
+.prose figure{margin:1.8em 0 0;border-radius:8px 8px 0 0;overflow:hidden;border:1px solid var(--line)}
+.art-zoom{width:100%;padding:16px;display:block;background:#fff;cursor:zoom-in;position:relative}
+.art-zoom img{display:block;margin:auto;max-height:68vh;object-fit:contain}
+.art-zoom span{position:absolute;right:9px;top:9px;display:flex;padding:6px;border:1px solid #ddd;color:#52525b;background:#fff;border-radius:6px}
+.prose figcaption{text-align:center;padding:9px 14px;font-size:.84em;font-weight:550;line-height:1.7;border-top:1px solid var(--line)}
+.prose blockquote{margin:0 0 1.6em;padding:14px 18px;border-left:3px solid var(--accent);border-radius:0 0 8px 4px;background:var(--tint);font-size:.9em}
+.prose blockquote strong{color:var(--accent)}
+.prose .term-mark{display:inline;line-height:1.4;border-bottom:1px dashed color-mix(in srgb,var(--accent) 47%,transparent)}
+.prose .term-mark:hover,.prose .term-mark:focus-visible{background:var(--tint);color:var(--accent)}
+#term-pop{position:fixed;z-index:300;max-height:80dvh;overflow:auto;width:min(410px,94vw);padding:18px 20px;font-size:13.5px;background:var(--paper);border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);line-height:1.75;overflow-wrap:anywhere}
+.pop-head,.pop-end{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.pop-head strong{font-size:18px}.pop-head code,.pop-src button{color:var(--accent)}
+.pop-en{font:italic 16px/1.5 Georgia,serif;color:var(--muted)}
+.pop-sym{font-size:13px;background:var(--bg);padding:7px 10px;margin:10px 0}
+.pop-warn{color:var(--danger);margin-top:7px}
+.pop-src{font-size:12px;color:var(--muted);margin-top:5px}
+.pop-end{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;flex-wrap:wrap}
+.pop-end button{font-size:12px}
+dialog.lightbox{width:94vw;max-width:94vw;max-height:94vh;background:var(--paper)}
+.lightbox::backdrop{background:#060910bd}
+.lightbox .modal-content{padding:0}
+.light-image{background:#fff;display:flex;overflow:auto;max-height:calc(94vh - 80px);padding:18px}
+.light-image img{cursor:zoom-in;max-height:calc(94vh - 122px);max-width:100%;margin:auto;object-fit:contain;width:100%}
+.light-image .full-size{cursor:zoom-out;width:auto;max-width:none;max-height:none;min-width:135%;flex-shrink:0}

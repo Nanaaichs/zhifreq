@@ -1,0 +1,754 @@
+{
+  "version": "1.1",
+  "counts": {
+    "公共": 2,
+    "信号与通信": 11,
+    "电路与射频": 10,
+    "电力与控制": 11
+  },
+  "terms": [
+    {
+      "id": "C01",
+      "scope": "公共",
+      "zh": "均方误差",
+      "en": "mean squared error",
+      "abbr": "MSE",
+      "symbol_latex": "\\mathrm{MSE}",
+      "unit": "被测量单位的平方",
+      "definition": "估计误差模平方的期望，等于误差方差与偏差模平方之和。样本估计应注明平均范围。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D02"
+      ],
+      "source_text": "原创教学算例，第 1 页",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": [
+        {
+          "doc_id": "mean",
+          "page": 1,
+          "search": "MSE",
+          "role": "算例用法"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "scope": "公共",
+      "zh": "移动平均",
+      "en": "moving average",
+      "abbr": "MA",
+      "symbol_latex": "K",
+      "unit": "样本",
+      "definition": "本包采用长度为 K 的因果等权滑动窗口，包含当前样本。K 是窗口长度，输出与输入同单位。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D02"
+      ],
+      "source_text": "原创教学算例，第 1 页",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": [
+        {
+          "doc_id": "mean",
+          "page": 1,
+          "search": "MA",
+          "role": "算例用法"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "scope": "信号与通信",
+      "zh": "信噪比",
+      "en": "signal-to-noise ratio",
+      "abbr": "SNR",
+      "symbol_latex": "\\gamma",
+      "unit": "1 或 dB",
+      "definition": "同一参考点、同一带宽内的信号功率与噪声功率之比。用分贝表示时取功率比的常用对数再乘 10。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D01"
+      ],
+      "source_text": "原创教学算例，第 1 页",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": [
+        {
+          "doc_id": "mean",
+          "page": 1,
+          "search": "SNR",
+          "role": "算例用法"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "scope": "信号与通信",
+      "zh": "功率谱密度",
+      "en": "power spectral density",
+      "abbr": "PSD",
+      "symbol_latex": "S_{xx}(f)",
+      "unit": "W/Hz 或信号单位²/Hz",
+      "definition": "按频率分布的平均功率或均方值密度。积分前先确认单边或双边定义以及频率单位。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D01",
+        "D02"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C05",
+      "scope": "信号与通信",
+      "zh": "加性高斯白噪声",
+      "en": "additive white Gaussian noise",
+      "abbr": "AWGN",
+      "symbol_latex": "n(t)",
+      "unit": "与信号同单位",
+      "definition": "与信号相加的高斯噪声，在研究频带内功率谱密度平坦。离散白噪声样本的方差取决于带宽与归一化。",
+      "aliases": [
+        "加性白高斯噪声"
+      ],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D02"
+      ],
+      "source_text": "原创教学算例，第 1 页",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": [
+        {
+          "doc_id": "mean",
+          "page": 1,
+          "search": "AWGN",
+          "role": "算例用法"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "scope": "信号与通信",
+      "zh": "快速傅里叶变换",
+      "en": "fast Fourier transform",
+      "abbr": "FFT",
+      "symbol_latex": "",
+      "unit": "沿用变换约定",
+      "definition": "高效计算离散傅里叶变换的一类算法。比较频谱幅度前应统一变换长度、窗函数和归一化因子。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C07",
+      "scope": "信号与通信",
+      "zh": "正交频分复用",
+      "en": "orthogonal frequency-division multiplexing",
+      "abbr": "OFDM",
+      "symbol_latex": "\\Delta f",
+      "unit": "Hz",
+      "definition": "在有效符号时长内用相互正交的子载波并行传输。此处符号表示子载波间隔，正交性依赖同步条件。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C08",
+      "scope": "信号与通信",
+      "zh": "克拉美-罗下界",
+      "en": "Cramér–Rao bound",
+      "abbr": "CRB",
+      "symbol_latex": "\\mathrm{CRB}",
+      "unit": "参数单位的平方",
+      "definition": "满足正则条件时，无偏估计量协方差的下界。存在未知干扰参数时须使用相应的等效信息。",
+      "aliases": [
+        "Cramér-Rao lower bound",
+        "CRLB",
+        "克拉美–罗下界"
+      ],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C09",
+      "scope": "信号与通信",
+      "zh": "导频",
+      "en": "pilot",
+      "abbr": "",
+      "symbol_latex": "x_p",
+      "unit": "与发射符号同单位",
+      "definition": "接收端已知、用于估计信道或跟踪同步的参考信号。报告开销时须注明资源分母。",
+      "aliases": [],
+      "forbidden": [
+        "飞行员",
+        "领航员"
+      ],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C10",
+      "scope": "信号与通信",
+      "zh": "载波",
+      "en": "carrier",
+      "abbr": "",
+      "symbol_latex": "f_c",
+      "unit": "Hz",
+      "definition": "承载调制信号的振荡波形。此处符号指载波频率，应与采样频率及子载波间隔区分。",
+      "aliases": [],
+      "forbidden": [
+        "载体",
+        "航空母舰"
+      ],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C11",
+      "scope": "信号与通信",
+      "zh": "基带",
+      "en": "baseband",
+      "abbr": "",
+      "symbol_latex": "",
+      "unit": "不适用",
+      "definition": "搬移到零频附近的信号频带或等效表示。复基带模型须说明同相与正交分量的功率约定。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "原创教学算例，第 1 页",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": [
+        {
+          "doc_id": "mean",
+          "page": 1,
+          "search": "baseband",
+          "role": "算例用法"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "scope": "信号与通信",
+      "zh": "星座图",
+      "en": "constellation",
+      "abbr": "",
+      "symbol_latex": "\\mathcal{C}",
+      "unit": "与符号幅度同单位",
+      "definition": "信号空间中的调制符号点集或其图示。比较实测散点时需说明幅度归一化与相位校准方式。",
+      "aliases": [],
+      "forbidden": [
+        "天文星座"
+      ],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C13",
+      "scope": "信号与通信",
+      "zh": "脉冲响应",
+      "en": "impulse response",
+      "abbr": "",
+      "symbol_latex": "h(t)",
+      "unit": "由输入输出和时间单位决定",
+      "definition": "线性时不变系统在零初始条件下对单位冲激的响应。连续时间输出由其与输入卷积得到。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C14",
+      "scope": "电路与射频",
+      "zh": "噪声系数",
+      "en": "noise figure",
+      "abbr": "NF",
+      "symbol_latex": "\\mathrm{NF}",
+      "unit": "dB",
+      "definition": "在规定源温度与参考阻抗下，输入信噪比与输出信噪比之比的分贝值。级联计算应先换成线性噪声因子。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C15",
+      "scope": "电路与射频",
+      "zh": "相位噪声",
+      "en": "phase noise",
+      "abbr": "",
+      "symbol_latex": "\\mathcal{L}(\\Delta f)",
+      "unit": "dBc/Hz",
+      "definition": "此处采用单边带口径，在指定频偏处将每赫兹噪声功率与载波功率相比。积分抖动还取决于积分带宽。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D01"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C16",
+      "scope": "电路与射频",
+      "zh": "散射参数",
+      "en": "scattering parameters",
+      "abbr": "",
+      "symbol_latex": "S_{ij}",
+      "unit": "1",
+      "definition": "其余端口匹配时，端口 i 出射波与端口 j 入射波的复幅度比。须给出频率、参考阻抗与参考面。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D03"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C17",
+      "scope": "电路与射频",
+      "zh": "插入损耗",
+      "en": "insertion loss",
+      "abbr": "IL",
+      "symbol_latex": "\\mathrm{IL}",
+      "unit": "dB",
+      "definition": "接入器件前后负载所得功率之比的分贝值，衰减取正。匹配的二端口可由正向传输参数求得。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D03"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C18",
+      "scope": "电路与射频",
+      "zh": "回波损耗",
+      "en": "return loss",
+      "abbr": "RL",
+      "symbol_latex": "\\mathrm{RL}",
+      "unit": "dB",
+      "definition": "同一参考面上入射功率与反射功率之比的分贝值。无源匹配越好，回波损耗越大。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D03"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C19",
+      "scope": "电路与射频",
+      "zh": "有效位数",
+      "en": "effective number of bits",
+      "abbr": "ENOB",
+      "symbol_latex": "N_{\\mathrm{eff}}",
+      "unit": "bit",
+      "definition": "将实测噪声与失真折算为等效理想量化器位数。正弦测试应报告输入频率、幅度、采样率和测量带宽。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C20",
+      "scope": "电路与射频",
+      "zh": "工艺-电压-温度",
+      "en": "process-voltage-temperature",
+      "abbr": "PVT",
+      "symbol_latex": "",
+      "unit": "工艺角、V、°C",
+      "definition": "定义电路工作条件的工艺角、电源电压和温度组合。角点覆盖不能替代局部失配统计。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C21",
+      "scope": "电路与射频",
+      "zh": "跨导",
+      "en": "transconductance",
+      "abbr": "",
+      "symbol_latex": "g_{\\mathrm{m}}",
+      "unit": "S",
+      "definition": "指定偏置点处，保持其他端口电压不变时输出电流对控制电压的小信号导数。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C22",
+      "scope": "电路与射频",
+      "zh": "品质因数",
+      "en": "quality factor",
+      "abbr": "Q",
+      "symbol_latex": "Q",
+      "unit": "1",
+      "definition": "谐振时储能与每周期耗散能量之比乘以二倍圆周率。需区分有载与无载条件。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C23",
+      "scope": "电路与射频",
+      "zh": "本振",
+      "en": "local oscillator",
+      "abbr": "LO",
+      "symbol_latex": "f_{\\mathrm{LO}}",
+      "unit": "Hz",
+      "definition": "向混频器提供本地参考振荡信号的源。此处符号表示本振频率，须说明高侧或低侧注入。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C24",
+      "scope": "电力与控制",
+      "zh": "传递函数",
+      "en": "transfer function",
+      "abbr": "",
+      "symbol_latex": "H(s)",
+      "unit": "输出单位/输入单位",
+      "definition": "线性时不变系统零初始条件下，输出与输入的拉普拉斯变换之比。小信号模型须给出线性化工作点。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D04"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C25",
+      "scope": "电力与控制",
+      "zh": "相位裕度",
+      "en": "phase margin",
+      "abbr": "PM",
+      "symbol_latex": "\\phi_{\\mathrm{m}}",
+      "unit": "°",
+      "definition": "通常负反馈约定下，在环路增益幅值为 1 的频率处，展开相位与 −180° 之差。多交越时须核对全部交越点。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D04"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C26",
+      "scope": "电力与控制",
+      "zh": "总谐波失真",
+      "en": "total harmonic distortion",
+      "abbr": "THD",
+      "symbol_latex": "\\mathrm{THD}",
+      "unit": "1 或 %",
+      "definition": "本包取各次高次谐波有效值平方和的平方根与基波有效值之比。需注明最高谐波次数，不计宽带噪声。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C27",
+      "scope": "电力与控制",
+      "zh": "脉宽调制",
+      "en": "pulse-width modulation",
+      "abbr": "PWM",
+      "symbol_latex": "",
+      "unit": "不适用",
+      "definition": "通过调节脉冲持续时间控制周期平均输出的调制方法。应说明开关频率、调制方式与死区。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C28",
+      "scope": "电力与控制",
+      "zh": "被控对象",
+      "en": "plant",
+      "abbr": "",
+      "symbol_latex": "G(s)",
+      "unit": "由端口定义",
+      "definition": "控制输入作用于其上的动态系统。建模前须划定执行器、负载、采样与传感器是否纳入对象边界。",
+      "aliases": [],
+      "forbidden": [
+        "植物",
+        "工厂车间"
+      ],
+      "status": "项目约定",
+      "contrast_ids": [
+        "D04"
+      ],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C29",
+      "scope": "电力与控制",
+      "zh": "直流母线",
+      "en": "DC bus",
+      "abbr": "",
+      "symbol_latex": "V_{\\mathrm{dc}}",
+      "unit": "V",
+      "definition": "连接功率变换级的直流公共节点。此处符号表示母线电压，报告时应区分平均值与纹波。",
+      "aliases": [],
+      "forbidden": [
+        "直流公共汽车"
+      ],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C30",
+      "scope": "电力与控制",
+      "zh": "状态空间模型",
+      "en": "state-space model",
+      "abbr": "",
+      "symbol_latex": "\\mathbf{x}(t)",
+      "unit": "按状态分量分别注明",
+      "definition": "用状态演化方程与输出方程描述系统动态。此处符号为连续时间状态向量，离散化应注明采样周期。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C31",
+      "scope": "电力与控制",
+      "zh": "占空比",
+      "en": "duty cycle",
+      "abbr": "",
+      "symbol_latex": "D",
+      "unit": "1 或 %",
+      "definition": "一个开关周期内指定导通时间占周期的比例。应区分指令占空比和计入死区后的实际占空比。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C32",
+      "scope": "电力与控制",
+      "zh": "零极点",
+      "en": "poles and zeros",
+      "abbr": "",
+      "symbol_latex": "p_i,z_i",
+      "unit": "连续域 s⁻¹，离散域无量纲",
+      "definition": "对约分后的有理传递函数，分母根为极点，分子根为零点。极零相消可能掩盖内部不稳定模态。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C33",
+      "scope": "电力与控制",
+      "zh": "软开关",
+      "en": "soft switching",
+      "abbr": "ZVS/ZCS",
+      "symbol_latex": "",
+      "unit": "不适用",
+      "definition": "通过控制换流条件降低开关瞬间电压与电流的重叠。ZVS 指零电压开关，ZCS 指零电流开关，两者须分别核验。",
+      "aliases": [
+        "ZVS",
+        "ZCS"
+      ],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    },
+    {
+      "id": "C34",
+      "scope": "电力与控制",
+      "zh": "卡尔曼滤波",
+      "en": "Kalman filter",
+      "abbr": "KF",
+      "symbol_latex": "\\mathbf{K}_k",
+      "unit": "由状态量与测量量决定",
+      "definition": "在线性模型下递推预测状态并利用新息校正。此处符号表示滤波增益，性能依赖过程与测量噪声协方差。",
+      "aliases": [],
+      "forbidden": [],
+      "status": "项目约定",
+      "contrast_ids": [],
+      "source_text": "EE 工作台项目定义",
+      "external_refs": [],
+      "zh_evidence": "项目用语",
+      "sources": []
+    }
+  ],
+  "contrasts": [
+    {
+      "id": "D01",
+      "title": "dB、dBm、dBW 与 dBc/Hz",
+      "term_ids": [
+        "C03",
+        "C04",
+        "C15"
+      ],
+      "distinction": "功率比取 $10\\log_{10}(P_2/P_1)$，等阻抗下的电压幅值比可取 $20\\log_{10}(\\lvert V_2/V_1\\rvert)$。dBm 和 dBW 分别以 1 mW 和 1 W 为参考。dBc/Hz 表示相对载波的每赫兹功率密度。",
+      "example": "1 W 对应 30 dBm 或 0 dBW。同阻抗下电压幅值翻倍，功率变为四倍，增益约 6.02 dB。"
+    },
+    {
+      "id": "D02",
+      "title": "噪声方差与底噪，跟踪偏差与滞后",
+      "term_ids": [
+        "C01",
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "distinction": "随机误差的方差对应指定带宽内的噪声功率。频谱底噪还取决于分辨率带宽。滞后是时间差，输入随时间变化时才转化为跟踪偏差。均方误差满足 $\\mathrm{MSE}=\\mathrm{Var}(e)+\\lvert\\mathbb{E}[e]\\rvert^2$。",
+      "example": "单位方差的独立噪声经 K 点平均后方差为 $1/K$。每个样本上升 0.2 的斜坡产生 $-0.1(K-1)$ 的偏差。"
+    },
+    {
+      "id": "D03",
+      "title": "端口回波损耗 RL 与插入损耗 IL",
+      "term_ids": [
+        "C16",
+        "C17",
+        "C18"
+      ],
+      "distinction": "匹配参考阻抗、输出端匹配时，输入回波损耗为 $-20\\log_{10}\\lvert S_{11}\\rvert$。源和负载均匹配且以直通为参考时，插入损耗为 $-20\\log_{10}\\lvert S_{21}\\rvert$。",
+      "example": "若 $\\lvert S_{11}\\rvert=0.1$ 且 $\\lvert S_{21}\\rvert=0.8$，则 RL 为 20 dB，IL 约为 1.94 dB。良好匹配不保证低传输损耗。"
+    },
+    {
+      "id": "D04",
+      "title": "环路相位裕度 PM、闭环带宽与时域超调",
+      "term_ids": [
+        "C24",
+        "C25",
+        "C28"
+      ],
+      "distinction": "相位裕度取自开环环路增益的单位增益交越点。闭环带宽通常相对低频增益下降 3 dB 定义。超调由阶跃响应峰值与稳态值计算。",
+      "example": "两个环路即使相位裕度相同，闭环零点和高阶模态也可能不同。用同一幅值的阶跃分别检查峰值与调节时间。"
+    }
+  ],
+  "sources": {},
+  "external_sources": {}
+}

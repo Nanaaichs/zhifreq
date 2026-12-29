@@ -1,0 +1,20 @@
+{
+  "brand_title": "知频研读",
+  "subtitle": "两篇原创算例，体验从双语对读到公式推导与讨论讲义。",
+  "is_starter": true,
+  "preset": "ee_general",
+  "default_doc_id": "mean",
+  "domains": {
+    "estimation": "统计估计"
+  },
+  "comparison_presets": [
+    {
+      "id": "window",
+      "title": "静态估计与漂移跟踪",
+      "doc_ids": [
+        "mean",
+        "drift"
+      ]
+    }
+  ]
+}

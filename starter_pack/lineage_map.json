@@ -1,0 +1,30 @@
+{
+  "layout": {
+    "width": 168,
+    "height": 30,
+    "dx": 208,
+    "dy": 40,
+    "gap": 12,
+    "rows": [
+      1
+    ],
+    "port": 4,
+    "verticalSpread": 26,
+    "horizontalSpread": 6,
+    "radius": 5,
+    "channels": {}
+  },
+  "nodes": {
+    "mean": {
+      "short_title_zh": "静态均值估计",
+      "row": 0,
+      "col": 0
+    },
+    "drift": {
+      "short_title_zh": "线性漂移跟踪",
+      "row": 0,
+      "col": 1
+    }
+  },
+  "bridges": []
+}

@@ -1,0 +1,210 @@
+{
+  "id": "drift",
+  "catalog_id": "drift",
+  "source_kind": "catalog",
+  "viewer_pdf_url": "/papers/drift.pdf",
+  "page_count": 1,
+  "status": "completed",
+  "progress": {
+    "total_sections": 3,
+    "completed_sections": 3,
+    "current_sections": [],
+    "updated_at": "2026-01-01T00:00:00Z",
+    "error": ""
+  },
+  "meta": {
+    "title_en": "The Price of Memory: Tracking a Linear Ramp",
+    "title_zh": "窗口平均跟踪线性变化的代价",
+    "authors": [
+      "Zhifreq Contributors"
+    ],
+    "venue": "Signal Processing Notes",
+    "year": 2026,
+    "doi_or_arxiv": "",
+    "abstract_en": "We track a baseband ramp in additive white Gaussian noise (AWGN). A longer moving average (MA) suppresses noise, but the output signal-to-noise ratio (SNR) alone misses the lag.",
+    "abstract_zh": "本文跟踪加性高斯白噪声（AWGN）下的基带斜坡信号。延长移动平均（MA）窗口能抑制噪声，但仅凭输出信噪比（SNR）无法判断跟踪滞后。",
+    "index_terms_en": "Moving average, mean squared error (MSE).",
+    "index_terms_zh": "移动平均、均方误差（MSE）。"
+  },
+  "terminology": {
+    "symbols": [
+      {
+        "symbol_latex": "K",
+        "meaning_en": "Window length",
+        "meaning_zh": "窗口长度",
+        "domain": "正整数"
+      },
+      {
+        "symbol_latex": "y_t",
+        "meaning_en": "Sample",
+        "meaning_zh": "读数",
+        "domain": "实数"
+      },
+      {
+        "symbol_latex": "\\hat{x}_t",
+        "meaning_en": "Level estimate",
+        "meaning_zh": "电平估计",
+        "domain": "实数"
+      }
+    ],
+    "novel_terms": [],
+    "matched_term_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C05",
+      "C11"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s01",
+      "number": "I",
+      "title_en": "Observation model",
+      "title_zh": "观测模型",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "The level rises by 0.2 units per sample. Additive errors are independent with zero mean and unit variance. We reuse the causal averaging rule in [1].",
+          "zh_md": "电平每个样本上升 0.2 个单位。加性误差独立、均值为零且方差为 1。沿用文献 [1] 中的因果平均方法。",
+          "block_id": "s01b01"
+        },
+        {
+          "kind": "equation",
+          "page": 1,
+          "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+          "eq_num": "1",
+          "crop_url": "/data/bilingual/drift/crops/eq1.png",
+          "render_mode": "katex",
+          "block_id": "s01b02"
+        },
+        {
+          "kind": "figure",
+          "page": 1,
+          "img_url": "/data/bilingual/drift/crops/fig1.png",
+          "label": "Fig. 1",
+          "fig_num": "1",
+          "caption_en": "Causal averaging with a finite buffer.",
+          "caption_zh": "有限缓存中的因果窗口平均。",
+          "block_id": "s01b03"
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "number": "II",
+      "title_en": "Error analysis",
+      "title_zh": "误差分析",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "The mean sample age is (K-1)/2. The bias is therefore -0.1(K-1). Squaring the bias and adding 1/K gives the mean squared error.",
+          "zh_md": "窗口内样本的平均年龄为 $(K-1)/2$，偏差为 $-0.1(K-1)$。偏差平方与方差 $1/K$ 之和给出均方误差。",
+          "block_id": "s02b01"
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "number": "III",
+      "title_en": "Numerical example",
+      "title_zh": "数值示例",
+      "level": 1,
+      "page_start": 1,
+      "page_end": 1,
+      "status": "completed",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "page": 1,
+          "en_md": "Among the tested integer windows, four samples minimize the error. Eight samples reduce noise variance further but more than double the squared bias.",
+          "zh_md": "在所测整数窗口中，取 4 个样本时误差最小。取 8 个样本虽可进一步降低噪声方差，但偏差平方增至两倍以上。",
+          "block_id": "s03b01"
+        },
+        {
+          "kind": "table",
+          "page": 1,
+          "table_num": "I",
+          "label": "Table I",
+          "caption_en": "Error at four representative window lengths",
+          "caption_zh": "四种代表性窗口长度下的误差",
+          "headers_en": [
+            "Samples",
+            "Mean squared error"
+          ],
+          "headers_zh": [
+            "样本数",
+            "均方误差"
+          ],
+          "rows_en": [
+            [
+              "1",
+              "1.000"
+            ],
+            [
+              "2",
+              "0.510"
+            ],
+            [
+              "4",
+              "0.340"
+            ],
+            [
+              "8",
+              "0.615"
+            ]
+          ],
+          "rows_zh": [
+            [
+              "1",
+              "1.000"
+            ],
+            [
+              "2",
+              "0.510"
+            ],
+            [
+              "4",
+              "0.340"
+            ],
+            [
+              "8",
+              "0.615"
+            ]
+          ],
+          "crop_url": "/data/bilingual/drift/crops/table1.png",
+          "render_mode": "table",
+          "block_id": "s03b02"
+        },
+        {
+          "kind": "figure",
+          "page": 1,
+          "img_url": "/data/bilingual/drift/crops/fig2.png",
+          "label": "Fig. 2",
+          "fig_num": "2",
+          "caption_en": "Error versus window length.",
+          "caption_zh": "均方误差随窗口长度的变化。",
+          "block_id": "s03b03"
+        }
+      ]
+    }
+  ],
+  "footnotes": [],
+  "references": [
+    {
+      "num": "1",
+      "ref_id": "ref-1",
+      "text_en": "Zhifreq Contributors, A Quiet Window: Estimating a Constant Level, Signal Processing Notes, 2026."
+    }
+  ]
+}

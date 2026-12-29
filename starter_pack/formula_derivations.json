@@ -1,0 +1,76 @@
+[
+  {
+    "formula_key": "mean:bilingual:s01b02",
+    "source_kind": "bilingual",
+    "doc_id": "mean",
+    "target_label": "式 (1)",
+    "target_latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+    "prior_equations": [],
+    "question": "",
+    "preset": true,
+    "updated_at": "2026-01-01T00:00:00Z",
+    "aliases": [
+      "mean:guide:0",
+      "mean:atlas:0",
+      "mean:edition:2dbf1061dfdcc888"
+    ],
+    "dimensions": {
+      "symbols": [
+        {
+          "symbol_latex": "\\mathbf y",
+          "shape_latex": "K\\times 1",
+          "meaning_zh": "从当前向过去排列的读数",
+          "domain_zh": "实向量"
+        },
+        {
+          "symbol_latex": "\\mathbf 1",
+          "shape_latex": "K\\times 1",
+          "meaning_zh": "全一向量",
+          "domain_zh": "实向量"
+        },
+        {
+          "symbol_latex": "K",
+          "shape_latex": "1",
+          "meaning_zh": "样本个数",
+          "domain_zh": "正整数"
+        },
+        {
+          "symbol_latex": "\\hat{x}_t",
+          "shape_latex": "1",
+          "meaning_zh": "估计电平",
+          "domain_zh": "实标量"
+        }
+      ],
+      "chain_latex": "\\hat x_t=K^{-1}\\underbrace{\\mathbf 1^\\top}_{1\\times K}\\underbrace{\\mathbf y}_{K\\times 1}",
+      "audit_zh": "计数没有量纲，估计结果与读数具有相同单位。实数内积可用转置。"
+    },
+    "steps": [
+      {
+        "step_no": 1,
+        "title_zh": "固定估计对象",
+        "tag": "原文隐含前提",
+        "latex": "\\mathbf y=x\\mathbf 1+\\mathbf n",
+        "note_zh": "窗口内只估计一个电平。"
+      },
+      {
+        "step_no": 2,
+        "title_zh": "最小化残差平方和",
+        "tag": "恒等变换",
+        "latex": "\\frac{\\partial}{\\partial x}\\|\\mathbf y-x\\mathbf 1\\|^2=2Kx-2\\mathbf 1^\\top\\mathbf y",
+        "note_zh": "二阶导数为正，驻点唯一。"
+      },
+      {
+        "step_no": 3,
+        "title_zh": "解出均值",
+        "tag": "恒等变换",
+        "latex": "\\hat{x}_t=\\frac{1}{K}\\sum_{j=0}^{K-1}y_{t-j}",
+        "note_zh": "令一阶导数为零，内积即全部读数之和。"
+      }
+    ],
+    "intuition_code": {
+      "intuition_zh": "一个方向上的共同成分被保留，独立零均值噪声在平均中减弱。",
+      "boundary_zh": "各次误差若同向相关，方差未必按 $1/K$ 缩小。信号漂移会让窗口平均落后于当前值。",
+      "code_py": "estimate = y.mean(dim=-1)  # [B, K] -> [B]"
+    }
+  }
+]
