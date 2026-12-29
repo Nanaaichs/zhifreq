@@ -275,6 +275,73 @@ div.bi-equation>span{font:17px Georgia,serif}
   .bi-symbols>div>div:last-child{grid-column:1/-1}
   .bi-novel>div>div{grid-template-columns:1fr}
 }
+/* Handoff is generated locally, without sending reading locations to a QR endpoint. */
+.bi-reader-controls [data-mark-read][aria-pressed=true]{background:var(--teal-bg);color:var(--teal)}
+.bi-reader .bi-source-controls{display:flex;justify-content:space-between}
+.bi-source-controls :is([data-bi],.bi-export,.bi-seg),[data-role=viewer] .bi-reader :is(.bi-refine,[data-bi=settings]){display:none!important}
+.rd-root .rd-extra [data-mobile-handoff]{white-space:nowrap;gap:4px}
+dialog.handoff-dialog{width:min(428px,94vw)}
+.handoff-dialog .modal-content{padding:16px 22px 20px}
+.handoff-doc,.handoff-meta{text-align:center;overflow-wrap:anywhere}
+.handoff-doc{font:600 17px/1.5 var(--serif)}
+.handoff-meta{font-size:13px;color:var(--muted);margin-top:4px}
+.handoff-code{display:grid;place-items:center;margin:12px 0 16px;background:var(--bg);border-radius:10px;padding:14px;min-height:180px}
+.handoff-code svg{display:block;width:min(222px,59vw);border-radius:5px}
+.handoff-dialog label{font-size:13px;font-weight:600}
+.handoff-dialog input{display:block;width:100%;margin:6px 0 10px;font-size:16px;font-weight:400}
+.handoff-link{display:grid;gap:9px}
+.handoff-link textarea{width:100%;font:13px/1.5 var(--mono);resize:none;overflow-wrap:anywhere;word-break:break-all;background:var(--bg)}
+.handoff-link button{padding:10px 11px}
+.handoff-dialog p{font-size:12px;line-height:1.75;color:var(--muted);overflow-wrap:anywhere;margin:12px 0 0}
+.handoff-dialog [data-handoff-note]{color:var(--amber);margin:0 0 10px}
+.handoff-dialog [data-handoff-note]:empty{display:none}
+.rd-images .rd-bar :is(.rd-pager,#rd-version,[data-action=external]){display:none}
+.rd-images .rd-frame,.bi-page-modal .modal-content{overflow:hidden}
+dialog.bi-page-modal{width:min(96vw,760px)}
+.bi-page-modal .modal-content{height:min(76dvh,880px)}
+.mobile-pdf{display:flex;flex-direction:column;height:100%;background:var(--bg);color:var(--text);text-align:center;font-size:14px}
+.pdf-turn,.mobile-pdf footer{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 10px;background:var(--paper);flex:none}
+.pdf-turn{border-bottom:1px solid var(--line)}
+.mobile-pdf footer{border-top:1px solid var(--line)}
+.mobile-pdf :is(button,a){color:var(--accent);padding:7px;min-height:38px;white-space:nowrap}
+.pdf-turn input,.rd-root .pdf-turn input{width:54px;padding:5px;text-align:center;font-size:16px;appearance:textfield}
+.pdf-turn input::-webkit-inner-spin-button{appearance:none}
+.pdf-pan{display:flex;overflow:auto;overscroll-behavior:contain;min-height:0;flex:1}
+.pdf-pan img{flex:none;align-self:flex-start}
+.pdf-pan img{cursor:zoom-in;display:block;width:100%;margin:auto;touch-action:pan-x pan-y pinch-zoom}
+.pdf-pan.is-large img{width:auto;max-width:none;cursor:zoom-out}
+@media(max-width:1190px){
+  .bi-reader-controls :is([data-bi=terms],[data-bi=notes]) span{display:none}
+  .rd-root .rd-extra [data-mobile-handoff] span{display:none}
+}
+@media(max-width:980px){
+  .bi-reader-controls [data-mobile-handoff] span{display:none}
+  .bi-reader .bi-reader-controls [data-mobile-handoff] svg{display:block}
+}
+@media(max-width:760px){
+  .bi-reader .bi-reader-controls{gap:3px;padding:4px 8px 6px}
+  .bi-reader-controls .bi-seg{min-width:0}
+  .bi-reader .bi-reader-controls button,.bi-reader .rd-modes button,.bi-reader-controls summary{min-height:35px}
+  .bi-reader .bi-reader-controls [data-mobile-handoff]{min-width:36px;color:var(--accent)}
+  .bi-reader-controls summary svg{display:none}
+  .bi-reader .bi-page{min-height:31px}
+  .bi-reader .bi-article:not(.bi-source-wrap){font-size:16px;padding:18px 17px 32vh}
+  .bi-reader .bi-front h1{font-size:22px}
+  .bi-reader .bi-article .bi-pair .bi-en{padding-inline:12px;font-size:16.5px}
+  .bi-reader .bi-prose>.bi-tools{position:static;justify-content:flex-end}
+  .bi-reader .bi-prose{padding-top:0}
+  .bi-article .katex-display,.bi-article .bi-pair p{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .bi-notebook textarea,.rd-root .rd-note textarea{font-size:16px}
+  .rd-root .rd-header{display:flex;flex-wrap:wrap}
+  .rd-root .rd-record{position:static;margin-left:auto}
+  .rd-root .rd-extra{margin-right:0}
+  .rd-root .rd-extra [data-mobile-handoff] span{display:inline}
+  .rd-root .rd-tools .rd-nav{min-width:0}
+}
+@media(max-width:365px){
+  .bi-reader .bi-reader-controls button,.bi-reader-controls summary{font-size:12px;padding-inline:3px}
+  .rd-root .rd-extra [data-mobile-handoff] span{display:none}
+}
 /* Shared engine controls */
 .bi-engine-actions,.bi-agent-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 [data-engine-pill],.sk-ready,.bi-agent-progress b{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.6;white-space:nowrap;color:var(--amber)}

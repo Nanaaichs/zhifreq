@@ -3,6 +3,7 @@ import {icon} from './icons.js'
 import {highlights,chooseBoard} from './highlights.js'
 import {address,available,action,config,runAction,call,withKey,enginePill,harnessProgress,read,terminology,exportsHTML,sourceTag} from './bilingual_workshop.js'
 import {mountDerivations} from './derivation.js'
+import {handoffButton,handoff,pageViewer,touchPDF} from './mobile_reader.js'
 
 const modes=[['1','沉浸中文','book'],['2','中英对照','columns'],['bilingual','双语全文','glossary'],['3','原版深啃','file'],['4','双文对比','compare']]
 const formats={side:'左英右中',stack:'上英下中',zh:'纯享中文'}
@@ -217,6 +218,7 @@ function editBlock(ctx,id,b,auto,apply,instruction=''){
 
 export function bilingualReader(root,ctx,params){
   const {id}=params,external=!ctx.byId[id],original=external&&params.mode==='3'
+  ctx.readerResume={id,mode:original?'3':'bilingual'}
   const cfg=ctx.state.prefs.bilingual??={}
   const control=new AbortController(),{signal}=control
   const on=(node,event,fn,opts={})=>node.addEventListener(event,fn,{...opts,signal})
@@ -225,15 +227,17 @@ export function bilingualReader(root,ctx,params){
   const $=q=>root.querySelector(q)
   const mark=dictionary(ctx,id)
   const record=ctx.state.docs[id]||{status:'unread',tags:[],note:'',favorite:false}
-  const layout=Object.hasOwn(formats,cfg.layout)?cfg.layout:'side'
+  const layout=Object.hasOwn(formats,cfg.layout)?cfg.layout:innerWidth<=760?'stack':'side'
+  let sourcePage=Number(params.page)||1
   root.innerHTML=`<div class="bi-reader" data-layout="${layout}">
     <header class="bi-head"><div class="bi-identity"><button data-bi="shelf" title="返回双语精译书架">${icon('library',18)}</button>
     <strong>${esc(ctx.paper(id).title_zh)}</strong></div>
     ${modeBar(ctx,id,original?'3':'bilingual')}
     <div class="bi-utilities">${button('shelf','精译书架','library')}${button('settings','引擎设置','settings')}</div></header>
-    <div class="bi-reader-controls" hidden><div>${button('toc','目录','panel-left')}${button('terms','本篇符号与术语表','glossary')}</div>
+    <div class="bi-reader-controls" hidden><div>${button('toc','目录','panel-left')}<button data-bi="terms" aria-label="本篇符号与术语表">${icon('glossary',14)}<span>本篇符号与</span>术语表</button>
+      <button data-mark-read aria-pressed="${record.status==='done'}">${record.status==='done'?'已精读':'标为已读'}</button></div>
       <div class="bi-seg">${Object.entries(formats).map(([k,label])=>`<button data-layout-choice="${k}" aria-pressed="${k===layout}">${icon(k==='side'?'columns':k==='stack'?'layers':'book',14)}${label}</button>`).join('')}</div>
-      <div>${button('notes','高亮与笔记','pen')}<details class="bi-export"><summary>${icon('download',15)} 导出 ${icon('chevron-down',12)}</summary>
+      <div>${handoffButton}<button data-bi="notes" aria-label="高亮与笔记">${icon('pen',14)}<span>高亮与</span>笔记</button><details class="bi-export"><summary>${icon('download',15)} 导出 ${icon('chevron-down',12)}</summary>
       <div>${exportsHTML(id)}${button('print','打印 / 导出 PDF','file')}</div></details></div></div>
     <div class="bi-progress" hidden></div><div class="bi-stage">
       <nav class="bi-toc" aria-label="全文章节与图表" hidden></nav>
@@ -263,8 +267,9 @@ export function bilingualReader(root,ctx,params){
     const key=node.closest('.bi-section')?.dataset.key||node.dataset.key
     for(const item of toc.querySelectorAll('[data-jump-to]'))item.classList.toggle('bi-current',item.dataset.jumpTo===key)
   }
-  function preserve(fn){
-    const node=topNode(),y=node?.getBoundingClientRect().top
+  function preserve(fn,initial=false){
+    // Empty placeholders have no useful position to preserve on first paint.
+    const node=initial?null:topNode(),y=node?.getBoundingClientRect().top
     fn()
     if(node?.isConnected)scroll.scrollTop+=node.getBoundingClientRect().top-y
   }
@@ -277,6 +282,10 @@ export function bilingualReader(root,ctx,params){
   }
   function pdf(page=1){
     if(!src)return
+    if(touchPDF()){
+      const host=ctx.modal('核对原版 PDF','','bi-pdf bi-page-modal')
+      return pageViewer(host,{id,page,total:edition.page_count,url:src})
+    }
     const body=ctx.modal('原版 PDF · 第 '+page+' 页',`<iframe title="原文第 ${page} 页" src="${esc(src)}?view=${page}#page=${page}&view=FitH"></iframe>`,'bi-pdf')
     body.querySelector('iframe').focus()
   }
@@ -310,6 +319,7 @@ export function bilingualReader(root,ctx,params){
     el.dataset.layout=preview(d)?'side':cfg.layout||layout
     if(preview(d))for(const s of d.sections)s.preview=true
     tools.hidden=false
+    tools.classList.remove('bi-source-controls')
     if(initial){
       article.classList.remove('bi-source-wrap')
       notes.hidden=params.tab!=='notes'
@@ -362,13 +372,17 @@ export function bilingualReader(root,ctx,params){
         highlighter.paint()
         remember()
       }
-    })
+    },initial&&innerWidth<=760)
     if(initial){
       const pos=record.position?.bilingual
       Promise.all([document.fonts.ready,...[...article.querySelectorAll('img')].map(im=>im.decode().catch(()=>{}))]).then(()=>{
         if(signal.aborted)return
         if(params.hl)highlighter.locate({hl:params.hl})
         else if(params.bid||params.section)go(params.bid||params.section,'instant')
+        else if(params.page){
+          const block=d.sections.flatMap(s=>s.blocks).find(b=>b.page>=Number(params.page))
+          if(block&&+params.page>1)go(block.block_id,'instant')
+        }
         else if(pos&&byKey(article,pos.key)&&scroll.scrollTop===0)scroll.scrollTop=byKey(article,pos.key).getBoundingClientRect().top-scroll.getBoundingClientRect().top+pos.offset
         remember()
       })
@@ -397,7 +411,9 @@ export function bilingualReader(root,ctx,params){
   }
   async function load(){
     clearTimeout(timer)
-    const row=(await ctx.refreshShelf()).find(r=>r.id===id)
+    const rows=Array.isArray(params.mobileShelf)?params.mobileShelf:await ctx.refreshShelf()
+    delete params.mobileShelf
+    const row=rows.find(r=>r.id===id)
     if(signal.aborted)return
     doc=ctx.paper(id)
     $('.bi-identity strong').textContent=doc.title_zh
@@ -415,7 +431,10 @@ export function bilingualReader(root,ctx,params){
     $('.bi-identity').insertAdjacentHTML('beforeend',sourceTag(row))
     if(original||row.status==='uploaded'&&!row.progress){
       edition=row;renderProgress(row)
-      article.innerHTML=`<iframe class="bi-source" title="外部原文" src="${esc(src)}#page=${Math.max(1,parseInt(params.page)||1)}"></iframe>`
+      if(touchPDF())pageViewer(article,{id,page:sourcePage,total:row.page_count,url:src,change:p=>{sourcePage=p}})
+      else article.innerHTML=`<iframe class="bi-source" title="外部原文" src="${esc(src)}#page=${Math.max(1,parseInt(params.page)||1)}"></iframe>`
+      tools.hidden=false
+      tools.classList.add('bi-source-controls')
       article.classList.add('bi-source-wrap')
     }else{
       const d=await ctx.get(address(id))
@@ -438,6 +457,19 @@ export function bilingualReader(root,ctx,params){
     const btn=e.target.closest('button')
     if(!btn||e.defaultPrevented)return
     const a=btn.dataset,act=a.bi
+    if('markRead' in a){
+      const done=record.status!=='done'
+      record.status=done?'done':'reading'
+      btn.setAttribute('aria-pressed',done)
+      btn.textContent=done?'已精读':'标为已读'
+      attach()
+      return
+    }
+    if('mobileHandoff' in a){
+      const node=topNode(),bid=node?.dataset.key||'front'
+      const page=Number(node?.querySelector('[data-pdf]')?.dataset.pdf)||sourcePage
+      return handoff(ctx,{id,mode:original?'3':'bilingual',page,...(node?{bid}:{})})
+    }
     if(a.modeBtn)return focusMode(a.modeBtn)
     if(a.pdf)return pdf(+a.pdf)
     if(a.jumpTo)return go(a.jumpTo)

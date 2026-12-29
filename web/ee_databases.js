@@ -5,7 +5,6 @@ css.rel='stylesheet'
 css.href=new URL('./ee_databases.css',import.meta.url).href
 document.head.append(css)
 
-const proxyKey='zhifreq.v1.libraryProxy'
 const proxyExample='https://ezproxy.example.edu.cn/login?url={url}'
 const escapeURL=encodeURIComponent
 function link(ctx,url,label,tag=''){
@@ -32,6 +31,7 @@ function localTarget(value){
 }
 
 function resolver(root,ctx,row,refresh){
+  const proxyKey=ctx.role==='viewer'?'zhifreq.v1.viewer.libraryProxy':'zhifreq.v1.libraryProxy'
   const $=s=>root.querySelector(s)
   root.innerHTML=`<div class="ee-line"><h3>查题录与开放预印本</h3>
     <button class="btn" data-proxy-toggle>学校图书馆代理</button></div>

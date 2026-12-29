@@ -6,14 +6,17 @@ import errno
 import gzip
 import hashlib
 import hmac
+from http.cookies import SimpleCookie
 import ipaddress
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import socket
 import tempfile
 import threading
+import time
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
@@ -64,6 +67,15 @@ HOST = "127.0.0.1"
 LOOPBACK = {"127.0.0.1", "localhost", "[::1]"}
 ANY_ADDR = {"0.0.0.0", "[::]"}
 CHALLENGE = 'Basic realm="Zhifreq Workbench", charset="UTF-8"'
+SESSION_COOKIE = "zhifreq_session"
+PUBLIC_WEB = {"/web/login.html", "/web/mark.svg", "/web/manifest.webmanifest"}
+VIEWER_SAFE_POSTS = frozenset({
+    "/api/comparison/export",
+    "/api/pinboard/export",
+    "/api/writing/lint",
+    "/api/writing/match-terms",
+    "/api/auth/logout",
+})
 HOSTNAME_RE = re.compile(
     r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*"
 )
@@ -109,7 +121,7 @@ def parse_authority(raw):
         return None, None
 
 
-def parse_network_policy(host=None, allowed_hosts=None, auth=None):
+def parse_network_policy(host=None, allowed_hosts=None, auth=None, viewer_auth=None):
     raw_host = HOST if host is None else str(host).strip()
     if not raw_host:
         raw_host = HOST
@@ -150,6 +162,25 @@ def parse_network_policy(host=None, allowed_hosts=None, auth=None):
     if (pw_configured or remote_exposed) and (not user or len(raw_pw) < 8):
         raise ValueError("开放非回环访问或启用认证时，必须设置至少 8 位的环境变量 ZHIFREQ_PASSWORD。")
 
+    if viewer_auth is not None:
+        if not isinstance(viewer_auth, (tuple, list)) or len(viewer_auth) != 2:
+            raise ValueError("访客认证配置无效，请设置环境变量 ZHIFREQ_VIEWER_PASSWORD。")
+        v_user, v_pw = str(viewer_auth[0]).strip(), str(viewer_auth[1]).strip()
+        viewer_configured = True
+    else:
+        v_user = os.getenv("ZHIFREQ_VIEWER_USER", "viewer").strip() or "viewer"
+        env_vpw = os.getenv("ZHIFREQ_VIEWER_PASSWORD", "")
+        v_pw = env_vpw.strip()
+        viewer_configured = bool(env_vpw)
+
+    if viewer_configured:
+        if not raw_pw:
+            raise ValueError("启用访客只读口令 ZHIFREQ_VIEWER_PASSWORD 前，必须先设置管理员口令 ZHIFREQ_PASSWORD。")
+        if not v_user or len(v_pw) < 8:
+            raise ValueError("访客只读口令 ZHIFREQ_VIEWER_PASSWORD 长度至少为 8 位。")
+        if hmac.compare_digest(v_pw.encode("utf-8"), raw_pw.encode("utf-8")):
+            raise ValueError("访客只读口令不能与管理员口令相同。")
+
     published_port = None
     if container and os.getenv("ZHIFREQ_PORT", "").strip():
         raw_port = os.getenv("ZHIFREQ_PORT", "").strip()
@@ -157,6 +188,10 @@ def parse_network_policy(host=None, allowed_hosts=None, auth=None):
             published_port = int(raw_port)
 
     credentials = (user.encode("utf-8"), raw_pw.encode("utf-8")) if raw_pw else None
+    viewer_credentials = (v_user.encode("utf-8"), v_pw.encode("utf-8")) if viewer_configured else None
+    cookie_secret = hashlib.sha256(
+        secrets.token_bytes(32) + (credentials[1] if credentials else b"") + (viewer_credentials[1] if viewer_credentials else b"")
+    ).digest()
     desktop_isolated = container or canonical_bind not in LOOPBACK
     return dict(
         bind_addr=bind_addr,
@@ -165,6 +200,8 @@ def parse_network_policy(host=None, allowed_hosts=None, auth=None):
         allow_any=allow_any,
         external_hosts=frozenset(external_hosts),
         credentials=credentials,
+        viewer_credentials=viewer_credentials,
+        cookie_secret=cookie_secret,
         desktop_isolated=desktop_isolated,
         published_port=published_port,
     )
@@ -706,6 +743,30 @@ class Library:
             raise OSError("外部打开需要 Windows。")
         os.startfile(str(path))
 
+    def pdf_page(self, doc_id, page_no):
+        import fitz
+
+        if doc_id in self.docs:
+            doc = self.docs[doc_id]
+            rel = doc["viewer_rel_path"] if doc["viewer_rel_path"].lower().endswith(".pdf") else doc["raw_rel_path"]
+            if not rel.lower().endswith(".pdf"):
+                raise FileNotFoundError
+            path = self.file("/" + rel)
+        elif re.fullmatch(r"(?:ext_[a-f0-9]{12}|arxiv_[a-z0-9_]{6,55})", doc_id):
+            path = self.bilingual.asset(f"/api/bilingual/assets/{doc_id}/source.pdf")
+        else:
+            raise FileNotFoundError
+        with fitz.open(path) as pdf:
+            total = len(pdf)
+            if not 1 <= page_no <= min(total, 800):
+                raise FileNotFoundError
+            page = pdf[page_no - 1]
+            scale = min(168 / 72, 2200 / max(page.rect.width, page.rect.height, 1.0))
+            png = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False).tobytes("png")
+        stat = path.stat()
+        etag = f'"pg-{hashlib.sha256(f"{path}:{stat.st_mtime_ns}:{page_no}".encode()).hexdigest()[:16]}"'
+        return png, etag, total
+
 
 def byte_range(value, size):
     match = re.fullmatch(r"bytes=(\d{0,19})-(\d{0,19})", value.strip(), re.ASCII | re.I)
@@ -779,26 +840,114 @@ class Handler(BaseHTTPRequestHandler):
                 while remaining > 0 and self.rfile.read(min(64 * 1024, remaining)):
                     remaining -= 64 * 1024
 
-    def authorized(self):
-        creds = self.server.policy["credentials"]
-        if creds is None:
-            return True
-        header = self.headers.get("Authorization", "")
-        scheme, _, token = header.partition(" ")
-        if scheme.lower() != "basic" or not token.strip():
-            return False
-        try:
-            decoded = base64.b64decode(token.strip(), validate=True).decode("utf-8")
-        except (ValueError, UnicodeDecodeError):
-            return False
-        if ":" not in decoded:
-            return False
-        user, password = decoded.split(":", 1)
-        user_ok = hmac.compare_digest(user.encode("utf-8"), creds[0])
-        pw_ok = hmac.compare_digest(password.encode("utf-8"), creds[1])
-        return user_ok and pw_ok
+    def match_credentials(self, user_text, pw_text, allow_password_only=False):
+        policy = self.server.policy
+        admin = policy["credentials"]
+        viewer = policy["viewer_credentials"]
+        u_bytes = (user_text or "").strip().encode("utf-8")
+        p_bytes = (pw_text or "").strip().encode("utf-8")
+        role = None
+        if admin is not None:
+            u_ok = hmac.compare_digest(u_bytes, admin[0])
+            p_ok = hmac.compare_digest(p_bytes, admin[1])
+            if p_ok and (u_ok or (allow_password_only and not u_bytes)):
+                role = "admin"
+        if viewer is not None:
+            vu_ok = hmac.compare_digest(u_bytes, viewer[0])
+            vp_ok = hmac.compare_digest(p_bytes, viewer[1])
+            if vp_ok and (vu_ok or (allow_password_only and not u_bytes)) and role is None:
+                role = "viewer"
+        return role
 
-    def post(self, url, lib):
+    def sign_session(self, role, ttl):
+        exp = int(time.time()) + ttl
+        payload = f"{role}.{exp}"
+        sig = hmac.new(self.server.policy["cookie_secret"], payload.encode("utf-8"), hashlib.sha256).hexdigest()
+        return f"{payload}.{sig}"
+
+    def cookie_role(self):
+        raw = self.headers.get("Cookie", "")
+        if not raw:
+            return None
+        jar = SimpleCookie()
+        try:
+            jar.load(raw)
+        except Exception:
+            return None
+        morsel = jar.get(SESSION_COOKIE)
+        if morsel is None:
+            return None
+        parts = morsel.value.split(".")
+        if len(parts) != 3:
+            return None
+        role, exp_text, sig = parts
+        if role not in ("admin", "viewer") or not re.fullmatch(r"[0-9]{9,12}", exp_text):
+            return None
+        if role == "viewer" and self.server.policy["viewer_credentials"] is None:
+            return None
+        expected = hmac.new(
+            self.server.policy["cookie_secret"], f"{role}.{exp_text}".encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(sig, expected) or int(exp_text) <= int(time.time()):
+            return None
+        return role
+
+    def current_role(self):
+        policy = self.server.policy
+        if policy["credentials"] is None:
+            return "local"
+        if "Authorization" in self.headers:
+            header = self.headers.get("Authorization", "")
+            scheme, _, token = header.partition(" ")
+            if scheme.lower() != "basic" or not token.strip():
+                return None
+            try:
+                decoded = base64.b64decode(token.strip(), validate=True).decode("utf-8")
+            except (ValueError, UnicodeDecodeError):
+                return None
+            if ":" not in decoded:
+                return None
+            user, password = decoded.split(":", 1)
+            return self.match_credentials(user, password, allow_password_only=False)
+        return self.cookie_role()
+
+    def handle_auth_post(self, url):
+        if self.headers.get_content_type() != "application/json":
+            return self.fail(415, "请发送 application/json。")
+        length = self.headers.get("Content-Length", "")
+        if (self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1
+                or not re.fullmatch(r"[0-9]{1,7}", length) or int(length) > 16384):
+            return self.fail(400, "请求长度无效。")
+        try:
+            payload = json.loads(self.rfile.read(int(length)).decode("utf-8"))
+        except (ValueError, RecursionError):
+            return self.fail(400, "JSON 格式无效。")
+        if not isinstance(payload, dict):
+            return self.fail(400, "请提交登录对象。")
+        secure = "; Secure" if self.headers.get("Origin", "").lower().startswith("https://") else ""
+        if url == "/api/auth/logout":
+            cookie = f"{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax{secure}"
+            return self.respond(b'{"ok":true}', **{"Set-Cookie": cookie})
+        policy = self.server.policy
+        if policy["credentials"] is None:
+            return self.respond(as_json({"ok": True, "role": "local"}))
+        user = payload.get("user", "")
+        password = payload.get("password", "")
+        remember = payload.get("remember", True)
+        if not isinstance(user, str) or not isinstance(password, str) or not isinstance(remember, bool):
+            return self.fail(400, "登录字段格式无效。")
+        role = self.match_credentials(user, password, allow_password_only=True)
+        if role is None:
+            return self.fail(401, "账号或访问口令不正确。")
+        ttl = 30 * 86400 if remember else 12 * 3600
+        token = self.sign_session(role, ttl)
+        max_age = f"; Max-Age={ttl}" if remember else ""
+        cookie = f"{SESSION_COOKIE}={token}; Path=/{max_age}; HttpOnly; SameSite=Lax{secure}"
+        return self.respond(as_json({"ok": True, "role": role}), **{"Set-Cookie": cookie})
+
+    def post(self, url, lib, role="local"):
+        if role == "viewer" and url not in VIEWER_SAFE_POSTS:
+            return self.fail(403, "当前为访客只读模式，个人阅读进度仅保存在本机浏览器，无法修改服务器资料或调用大模型。")
         if url == "/api/open-external" and self.server.policy["desktop_isolated"]:
             return self.fail(403, "容器或远程服务器模式下不支持调用宿主机外部程序，请在浏览器内直接阅读或下载 PDF。")
         bilingual = url.startswith("/api/bilingual/")
@@ -926,18 +1075,51 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(403, "仅允许已授权主机的同源请求。")
         if self.command == "POST" and self.headers.get("Sec-Fetch-Site") == "cross-site":
             return self.fail(403, "不接受跨站写入。")
-        if self.command == "GET" and self.path.partition("?")[0] == "/api/health":
+        raw_path = self.path.partition("?")[0]
+        if self.command == "GET" and raw_path == "/api/health":
             return self.respond(b'{"ok":true}')
-        if not self.authorized():
-            return self.fail(401, "需要访问口令。", **{"WWW-Authenticate": CHALLENGE})
-        url = unquote(self.path.partition("?")[0], errors="strict")
+        url = unquote(raw_path, errors="strict")
         if (not url.startswith("/") or re.search(r'[\x00-\x1f\\:*?"<>|]', url)
                 or (url != "/" and any(not p or p.startswith(".") or p.endswith((" ", "."))
                                        for p in url[1:].split("/")))):
             return self.fail(403, "访问路径无效。")
+        role = self.current_role()
+        policy = self.server.policy
+        if url == "/api/auth/session" and self.command == "GET":
+            return self.respond(as_json({
+                "auth_required": policy["credentials"] is not None,
+                "authenticated": role is not None,
+                "role": role or "anonymous",
+                "viewer_enabled": policy["viewer_credentials"] is not None,
+            }))
+        if url in ("/api/auth/login", "/api/auth/logout") and self.command == "POST":
+            return self.handle_auth_post(url)
         lib = self.server.library
+        if role is None:
+            if self.command in ("GET", "HEAD") and url in PUBLIC_WEB and (WEB / url[5:]).is_file():
+                return self.send_file(lib.file(url))
+            accept = self.headers.get("Accept", "").lower()
+            if (self.command in ("GET", "HEAD") and url in ("/", "/login")
+                    and "text/html" in accept and "Authorization" not in self.headers
+                    and (WEB / "login.html").is_file()):
+                return self.send_file(lib.file("/web/login.html"))
+            return self.fail(401, "需要访问口令。", **{"WWW-Authenticate": CHALLENGE})
+        if url == "/login" and self.command in ("GET", "HEAD"):
+            if (WEB / "login.html").is_file():
+                return self.send_file(lib.file("/web/login.html"))
+            url = "/"
         if self.command == "POST":
-            return self.post(url, lib)
+            return self.post(url, lib, role=role)
+        page_match = re.fullmatch(r"/api/pdf-page/([a-z0-9_]+)/([1-9][0-9]{0,2})\.png", url)
+        if page_match:
+            png, etag, total = lib.pdf_page(page_match[1], int(page_match[2]))
+            headers = {"ETag": etag, "Cache-Control": "private, max-age=3600", "X-Page-Count": str(total)}
+            if self.headers.get("If-None-Match") == etag:
+                self.send_response(304)
+                for key, value in headers.items():
+                    self.send_header(key, value)
+                return self.end_headers()
+            return self.respond(png, MIME[".png"], **headers)
         if url.startswith(("/api/bilingual/assets/", "/data/bilingual/")):
             return self.send_file(lib.bilingual.asset(url))
         if url == "/api/skills":
@@ -953,6 +1135,14 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/api/derivations":
             return self.respond(as_json(lib.derivations.records()))
         if url == "/api/bilingual/config":
+            if role == "viewer":
+                return self.respond(as_json({
+                    "engine_mode": "direct_api", "base_url": "", "model": "", "concurrency": 1,
+                    "has_key": False, "key_masked": "", "key_source": "none",
+                    "dsh_model": "", "dsh_provider": "", "dsh_reasoning": "medium",
+                    "dsh_status": {"available": False, "has_credentials": False, "runtime_label": "访客只读模式"},
+                    "viewer_readonly": True,
+                }))
             return self.respond(as_json(lib.bilingual.settings()))
         if url == "/api/bilingual/list":
             return self.respond(as_json(lib.bilingual.listings()))
@@ -969,6 +1159,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(content, MIME["." + fmt], **{
                 "Content-Disposition": f'attachment; filename="{doc_id}.{fmt}"'})
         if url == "/api/writing/drafts":
+            if role == "viewer":
+                return self.respond(b'{"drafts":[]}')
             return self.respond(as_json(lib.writing.drafts()))
         lazy = {"/api/figure-gallery": lib.gallery, "/api/writing/studio": lib.writing}
         if url in lib.cached or url in lazy:
@@ -989,10 +1181,25 @@ class Handler(BaseHTTPRequestHandler):
                     return self.respond(compressed, **headers)
             return self.respond(body, **headers)
         if url in STORES:
-            return self.respond(as_json(lib.store(STORES[url])))
+            role_header = {"X-Zhifreq-Role": role}
+            if role == "viewer" and STORES[url] == NOTES:
+                return self.respond(b"{}", **role_header)
+            return self.respond(as_json(lib.store(STORES[url])), **role_header)
         if url == "/api/radar-state":
+            if role == "viewer":
+                raw_state = lib.radar_state()
+                clean_items = [{**item, "eligible": True} for item in raw_state["cached_feed"].get("items", [])]
+                return self.respond(as_json({
+                    "checked_sources": {},
+                    "feedback": {},
+                    "prefs": raw_state["prefs"],
+                    "cached_feed": {**raw_state["cached_feed"], "items": clean_items},
+                    "summary": {"anchors": 0, "teams": 0, "positive": 0, "negative": 0},
+                }))
             return self.respond(as_json(lib.radar_state()))
         if url in ("/api/export/profile.json", "/api/export/profile.md", "/api/export/intake.md"):
+            if role == "viewer":
+                return self.fail(403, "访客只读模式不导出管理员个人画像。")
             filename = url.rsplit("/", 1)[1]
             body, mime = lib.radar_export(filename)
             return self.respond(body, mime, **{"Content-Disposition": "attachment; filename=" + filename})
@@ -1032,13 +1239,14 @@ class ServerV6(Server):
     address_family = socket.AF_INET6
 
 
-def make_server(port=8765, user_dir="user_data", data_dir=None, *, host=None, allowed_hosts=None, auth=None):
+def make_server(port=8765, user_dir="user_data", data_dir=None, *, host=None, allowed_hosts=None, auth=None, viewer_auth=None):
     if not 0 <= port <= 65535:
         raise ValueError("端口须在 0 到 65535 之间。")
     policy = parse_network_policy(
         os.getenv("ZHIFREQ_HOST", HOST) if host is None else host,
         allowed_hosts,
         auth,
+        viewer_auth,
     )
     lib = Library(user_dir, data_dir)
     cls = ServerV6 if policy["ipv6"] else Server

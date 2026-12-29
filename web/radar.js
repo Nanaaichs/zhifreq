@@ -47,7 +47,7 @@ export function radar(root,ctx,params={}){
   let tab=Object.hasOwn(tabs,params.tab)?params.tab:'feed'
   let state, full=false, overdue=false, refreshing=false, disposed=false
   let redrawPool=false, changes={}, revision=0, sent=0, saving, delay, refreshError=''
-  const draftKey='zhifreq.v1.radarDraft'
+  const draftKey=ctx.role==='viewer'?'zhifreq.v1.viewer.radarDraft':'zhifreq.v1.radarDraft'
   const container=document.createElement('section')
   container.className='page collection radar'
   container.innerHTML=`<header class="col-header">
@@ -255,6 +255,11 @@ export function radar(root,ctx,params={}){
   }
   function save(){
     clearTimeout(delay)
+    if(ctx.role==='viewer'){
+      if(revision!==sent)notice('访客只读 · 记录仅存本机')
+      sent=revision
+      return Promise.resolve(true)
+    }
     if(revision===sent)return saving??Promise.resolve(true)
     const version=sent=revision, data=JSON.stringify(changes)
     saving=commit('radar-state',data).then(next=>{
@@ -282,6 +287,7 @@ export function radar(root,ctx,params={}){
     return saving
   }
   async function refresh(){
+    if(ctx.role==='viewer')return ctx.toast('访客可查看已收录的雷达快照，刷新需管理员登录。')
     if(refreshing||disposed)return
     const input=$('[data-radar-keywords]')
     if(!input.reportValidity())return

@@ -3,6 +3,7 @@ import {mountDerivations} from './derivation.js';
 import {reportEvidence} from './pinboard.js';
 import {quickSetup,showCitation} from './atlas.js';
 import {bilingualReader,modeBar} from './bilingual.js';
+import {handoffButton,handoff,pageViewer,touchPDF} from './mobile_reader.js';
 
 const RATIOS = [68, 52, 70, 50];
 const TABS = {overview:'速览', assumptions:'假设排雷', lineage:'血脉与术语', notes:'研读笔记'};
@@ -115,7 +116,8 @@ export function reader(root, ctx, params={}) {
   let mode=params.compare?4:params.page?2:params.tab||params.section||evidenceTarget?1:clamp(Math.trunc(+options.mode)||1,1,3);
   if(['1','2','3','4'].includes(params.mode))mode=Number(params.mode);
   let rightGuide=mode===2&&!!params.tab;
-  let alt=!!(doc.alt_versions.length && position.alt && !params.page);
+  const imageMode=!isHtml&&touchPDF();
+  let alt=!!(!imageMode&&doc.alt_versions.length && position.alt && !params.page);
   let page=Number(params.page)||Number(position.page)||1;
   let anchor=params.page?null:position.anchor;
   let highlight=options.highlight!==false, font=[16,16.5,17].includes(options.font)?options.font:16.5;
@@ -158,11 +160,11 @@ export function reader(root, ctx, params={}) {
     <div class="rd-tools">
       <div class="rd-nav">${button('rail','panel-left','阅读路线')}${neighbor(-1)}<span title="${esc(byTrack.title)}">${esc(byTrack.code)}　${current+1} / ${trackDocs.length}</span>${neighbor(1)}</div>
       ${modeBar(ctx,id)}
-      <div class="rd-extra">${button('quicknote','pen','研读笔记','<span>笔记</span>')}</div>
+      <div class="rd-extra">${handoffButton}${button('quicknote','pen','研读笔记','<span>笔记</span>')}</div>
       <div class="rd-pop rd-search" hidden>${icon('search',15)}<input type="search" id="rd-compare-search" aria-label="搜索对照文献" placeholder="搜索对照文献" autocomplete="off"><div class="rd-menu rd-results" hidden></div></div>
     </div>
     <div class="rd-canvas">
-      <section class="rd-pane rd-source" hidden>
+      <section class="rd-pane rd-source${imageMode?' rd-images':''}" hidden>
         <div class="rd-bar">
           <div class="rd-pager"><input id="rd-page" type="number" inputmode="numeric" min="1" aria-label="原文页码" title="输入原文页码后回车"><span></span></div>
           <select id="rd-clause" aria-label="原文章节" title="跳转到原文章节"></select>
@@ -173,7 +175,7 @@ export function reader(root, ctx, params={}) {
           ${button('external','external-link','用系统应用打开原文')}
           ${isHtml?button('raw','download','打开原始 ZIP 压缩包','ZIP'):''}
         </div>
-        <iframe class="rd-frame" title="${esc(doc.title_en)}"></iframe>
+        ${imageMode?'<div class="rd-frame"></div>':`<iframe class="rd-frame" title="${esc(doc.title_en)}"></iframe>`}
       </section>
       <section class="rd-pane rd-chinese">
         <div class="rd-bar">
@@ -338,6 +340,12 @@ export function reader(root, ctx, params={}) {
       const section=frame.contentDocument?.getElementById(anchor);
       frame.src=url+(section?.hidden?'?jump='+Date.now():'')+'#'+anchor;
       if(section&&!section.hidden) section.scrollIntoView({container:'nearest'});
+    } else if(imageMode){
+      pageViewer(frame,{id,page,total:file.page_count,url,change:n=>{
+        page=n;anchor=sections(doc,n)?.anchor||'top';
+        pageBox.value=page;menu.value=anchor;lastFrame='';
+        Object.assign(position,{page,anchor});ctx.save();
+      }});
     } else frame.src=url+'?jump='+Date.now()+'#page='+page;
     ctx.save();
   }
@@ -350,6 +358,7 @@ export function reader(root, ctx, params={}) {
     else refreshSource(true);
   }
   async function openFile(raw){
+    if(ctx.role==='viewer')return ctx.toast('访客请在浏览器中查看原文。');
     try {
       const res=await fetch('/api/open-external',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc_id:id,alt,raw})});
       if(!res.ok) throw new Error((await res.json()).error||'系统未能打开原文');
@@ -382,6 +391,7 @@ export function reader(root, ctx, params={}) {
     mode=next;
     el.dataset.mode=mode;
     const compare=mode===4, original=mode===2||mode===3;
+    ctx.readerResume={id,mode,...(compare?{compare:target}:{})};
     const inGuide=mode===3||mode===2&&rightGuide;
     $('.rd-source').hidden=!original;
     $('.rd-chinese').hidden=compare||inGuide;
@@ -506,6 +516,15 @@ export function reader(root, ctx, params={}) {
     ctx.toast(alt?'预印本页码独立，中文与导学跳页将切回正式版':'已切换至 IEEE 正式版');
   });
   listen(status,'change',()=>{record.status=status.value;syncRecord();ctx.save();});
+  listen($('[data-mobile-handoff]'),'click',()=>{
+    rememberText();
+    const ready=ctx.shelf?.some(row=>row.id===id&&row.status==='completed');
+    const top=text.getBoundingClientRect().top;
+    const visible=mode===1&&[...article.querySelectorAll('[data-source-page]')].find(n=>n.getBoundingClientRect().bottom>top);
+    const at=Number(visible?.dataset.sourcePage)||page;
+    if(ready&&mode!==4)return handoff(ctx,{id,mode:'bilingual',page:at});
+    handoff(ctx,{id,mode,page:at,...(mode===1?{section:savedSection}:{}),...(mode===4&&target?{compare:target}:{})});
+  });
   listen(el,'change',e=>{
     const key=e.target.dataset.tag;
     if(key){

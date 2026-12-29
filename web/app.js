@@ -40,7 +40,12 @@ const cache={
   set(key,x){try{localStorage.setItem(cacheKey+key,JSON.stringify(x))}catch{return false}return true},
   get(key){try{return JSON.parse(localStorage.getItem(cacheKey+key))}catch{return null}}
 }
+const viewerMessage='访客只读 · 记录仅存本机'
+const guestPosts=new Set(['comparison/export','pinboard/export','writing/lint','writing/match-terms','auth/logout'])
 async function request(url,opts){
+  if(ctx?.role==='viewer'&&opts?.method==='POST'&&!guestPosts.has(url.replace(/^\/api\//,''))){
+    throw Object.assign(new Error('访客可在本机做笔记。修改共享资料或调用模型需要管理员登录。'),{status:403})
+  }
   const response=await fetch(url,opts)
   if(!response.ok){
     const e=new Error((await response.json().catch(()=>null))?.error||'读取失败 '+response.status)
@@ -124,14 +129,19 @@ function saveMessage(msg,warn=false){
   b.textContent=msg;b.title=msg;b.classList.toggle('warning',warn)
 }
 function save(){
-  dirty=true
   progress()
+  if(ctx.role==='viewer'){
+    const ok=cache.set('stored',ctx.state)
+    saveMessage(ok?viewerMessage:'本机存储已满，记录未保存',!ok)
+    return
+  }
+  dirty=true
   const local=cache.set('draft',ctx.state)
   saveMessage(local?'正在保存…':'本机缓存空间不足，正在写入磁盘…')
   clearTimeout(saveTimer);saveTimer=setTimeout(flush,370)
 }
 async function flush(){
-  if(!dirty||writing)return
+  if(ctx.role==='viewer'||!dirty||writing)return
   clearTimeout(saveTimer);clearTimeout(retryTimer)
   writing=true;dirty=false
   try{
@@ -232,6 +242,14 @@ async function render(){
     if(!valid(params.id))params.id=valid(ctx.state.prefs.lastDoc)?ctx.state.prefs.lastDoc:ctx.defaultDoc
     if(params.hl&&ctx.state.docs[params.id]?.highlights?.some(h=>h.id===params.hl&&h.block_id))params.mode='bilingual'
     if(params.compare&&!Object.hasOwn(ctx.byId,params.compare))delete params.compare
+    if(innerWidth<=760&&!['mode','page','tab','compare','hl','section','pin','block'].some(k=>Object.hasOwn(params,k))){
+      const rows=await refreshShelf().catch(()=>[])
+      if(ticket!==navigation)return
+      if(rows.some(r=>r.id===params.id&&r.status==='completed')){
+        params.mode='bilingual'
+        params.mobileShelf=rows
+      }
+    }
     if(ctx.state.prefs.lastDoc!==params.id){ctx.state.prefs.lastDoc=params.id;save()}
   }
   main.replaceChildren();main.scrollTo(0,0);main.className='screen-'+name
@@ -243,16 +261,24 @@ async function render(){
   progress()
 }
 async function start(){
-  const source=get('/api/corpus?pack=1').then(c=>{if(c.pack.scope)cacheKey+=c.pack.scope+'.';return c})
-  const offline=async(key,cacheName,empty)=>{
-    try{const v=await get('/api/'+key);await source;cache.set(cacheName,v);return v}
-    catch(e){await source;if(e.status)throw e;return cache.get(cacheName)||empty}
+  // Resolve the account and pack together before touching any cached notes.
+  const offline=async key=>{
+    try{return await request('/api/'+key)}
+    catch(e){if(e.status)throw e;return null}
   }
-  const [corpus,state,custom]=await Promise.all([
-    source,offline('user-state','stored',{}),offline('custom-glossary','custom',[])
+  const [corpus,notes,terms]=await Promise.all([
+    get('/api/corpus?pack=1'),offline('user-state'),offline('custom-glossary')
   ])
+  if(corpus.pack.scope)cacheKey+=corpus.pack.scope+'.'
+  const role=(notes||terms)?.headers.get('X-Zhifreq-Role')||cache.get('lastRole')||'local'
+  cache.set('lastRole',role)
+  if(role==='viewer')cacheKey+='viewer.'
+  const state=notes&&role!=='viewer'?await notes.json():cache.get('stored')||{}
+  const custom=terms?await terms.json():cache.get('custom')||[]
+  if(role!=='viewer'&&notes)cache.set('stored',state)
+  if(terms)cache.set('custom',custom)
   const pending=cache.get('draft'), termDraft=cache.get('termDraft')
-  ctx={...corpus,byId:Object.fromEntries(corpus.catalog.map(d=>[d.id,d])),
+  ctx={...corpus,role,byId:Object.fromEntries(corpus.catalog.map(d=>[d.id,d])),
     atlasById:Object.fromEntries(corpus.atlas.map(r=>[r.id,r])),
     state:normalize(pending||state),docState,save,flushNotes,setCustom,restore,go,esc,icon,math,rich,labLinks,hideTerm:()=>closePop?.(),
     get,post,request,paper,refreshShelf,refreshTerms:async()=>{const rows=await get('/api/custom-glossary');mergeTerms(rows);cache.set('custom',rows)},
@@ -266,7 +292,20 @@ async function start(){
     <div class="bar-tools"><span id="save-state" role="status"></span>
     <div class="global-progress"><progress id="progress" max="${ctx.catalog.length}"></progress><span>已读 <b id="finished">0</b> / ${ctx.catalog.length}</span></div>
     <button id="find" aria-label="全局搜索">${icon('search',16)}<span>搜索</span><kbd>Ctrl K</kbd></button>
-    <button class="icon-btn" id="theme"></button></div>`
+    <button class="icon-btn" id="theme"></button>
+    ${role==='viewer'?'<button class="role-viewer" title="访客只读 · 记录仅存本机">只读访客</button>':''}
+    ${role!=='local'?`<button class="icon-btn" id="logout" aria-label="退出登录" title="退出登录"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg></button>`:''}</div>`
+  document.body.dataset.role=role
+  if(role==='viewer')saveMessage(viewerMessage)
+  bar.querySelector('.role-viewer')?.addEventListener('click',()=>toast(viewerMessage))
+  bar.querySelector('#logout')?.addEventListener('click',async function(){
+    this.disabled=true
+    try{
+      await flushNotes()
+      await post('auth/logout',{})
+      location.reload()
+    }catch(e){this.disabled=false;toast(e.message)}
+  })
   theme();closePop=articleEvents(ctx)
   const search=setupSearch(ctx,get)
   document.addEventListener('keydown',e=>{
@@ -280,6 +319,9 @@ async function start(){
     if(a.doc)return go('reader',{id:a.doc,page:a.jump})
     if(a.term)return go('glossary',{id:a.term})
     if(a.cardId)return concept(ctx,a.cardId)
+    // Returning via the tab resumes the same tool. A fresh paper link still
+    // selects its own default, even if this session has visited other papers.
+    if(a.nav==='reader'&&innerWidth<=760&&ctx.readerResume)return go('reader',ctx.readerResume)
     if(a.nav)return go(a.nav)
     if(el.id==='find')return search()
     if(el.id==='theme'){
@@ -291,7 +333,7 @@ async function start(){
   window.addEventListener('online',()=>{flush();if(cache.get('termDraft'))setCustom(ctx.custom).catch(e=>toast(e.message))})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
   window.addEventListener('pagehide',()=>{
-    if(dirty&&!writing){
+    if(role!=='viewer'&&dirty&&!writing){
       const payload=JSON.stringify(ctx.state)
       if(new Blob([payload]).size<62000)post('user-state',ctx.state,true).catch(()=>{})
     }

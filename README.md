@@ -38,7 +38,7 @@ docker compose up -d
 
 ### 实验室共享与 HTTPS 反向代理
 
-同一实例使用一个共享账号、同一份笔记和模型配置，仅适合相互信任的成员。HTTP Basic 本身不加密口令。建议用 HTTPS 反向代理或受保护的隧道，避免直接向公网发布工作台端口。详见 [HTTP Basic 安全注意事项](https://www.rfc-editor.org/rfc/rfc7617#section-4) 和 [Docker 端口映射说明](https://docs.docker.com/engine/network/port-publishing/)。
+同一实例共享论文与译本。管理员可以写入笔记、修改配置和调用模型，请只向信任的成员发放管理员口令。远程登录请使用 HTTPS 反向代理或受保护的隧道，避免直接向公网发布工作台端口。详见 [HTTP Basic 安全注意事项](https://www.rfc-editor.org/rfc/rfc7617#section-4) 和 [Docker 端口映射说明](https://docs.docker.com/engine/network/port-publishing/)。
 
 1. 将 `.env.example` 复制为 `.env`。填写 `ZHIFREQ_USER`（默认 `zhifreq`）和随机长口令 `ZHIFREQ_PASSWORD`（去除首尾空白后至少 8 位）。不要把口令放进命令行、提交记录或截图。`docker compose config` 的完整输出也可能包含敏感值。
 2. 同机代理保留 `ZHIFREQ_BIND=127.0.0.1`，设置 `ZHIFREQ_ALLOWED_HOSTS=papers.lab.edu.cn`。异机代理或受控内网可设 `ZHIFREQ_BIND=0.0.0.0` 和 `ZHIFREQ_ALLOWED_HOSTS=192.168.1.50,papers.lab.edu.cn`，并用防火墙限制来源。白名单只填主机名或 IP，不含协议、端口、路径。避免使用 `*`。Host 检查不能代替网络隔离和身份验证。
@@ -54,6 +54,13 @@ location / {
 ```
 
 容器内的 `GET /api/health` 只返回 `{"ok":true}`，可用于探活。宿主机直接运行 `python server.py` 时，使用 `--host` 与 `--allowed-hosts` 或对应的 `ZHIFREQ_HOST`、`ZHIFREQ_ALLOWED_HOSTS` 环境变量。原生启动不自动读取 Compose 的 `.env`。在非回环地址监听前请先配置口令和防火墙。
+
+### 手机阅读、访客共享与扫码续读
+
+1. 先设管理员口令，再按需设置 `ZHIFREQ_VIEWER_PASSWORD`（至少 8 位且与管理员不同）。访客名 `ZHIFREQ_VIEWER_USER` 默认为 `viewer`。浏览器只填口令即可识别角色。个人设备可选记住登录 30 天，服务重启后需要重新登录。
+2. 在伴读台或双语全文点「手机扫码续读」。若电脑使用 `localhost`，请换成手机可达、已加入白名单的服务器地址，例如 `https://papers.lab.edu.cn`。二维码在浏览器内生成，只包含阅读链接。请另行安全传递访客口令，并确保有权共享库内文献。
+3. 手机首次打开已完成的译本时默认上英下中。点页码查看原版高清图，轻点放大后可拖动。使用浏览器菜单「添加到主屏幕」创建 PWA 图标，阅读时仍需连接服务器。
+4. 访客的已读状态、高亮和笔记仅存当前浏览器，清除站点数据会丢失。同一浏览器下的访客共用这些记录。访客无法读取管理员笔记与写作草稿，也不能调用模型。顶栏可退出网页登录，共用设备用完请同时清除站点数据。
 
 ### 发布镜像
 

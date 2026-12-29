@@ -48,7 +48,18 @@ kbd{font-size:11px;border:1px solid var(--line);padding:0 5px;border-radius:4px;
 #save-state{font-size:11px;color:var(--teal);overflow:hidden;text-overflow:ellipsis;max-width:210px}
 #save-state:empty{display:none}
 #save-state.warning,.invalid-math{color:var(--danger)}
-#workspace{height:calc(100dvh - var(--nav-h));overflow:auto;outline:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#workspace{height:calc(100dvh - var(--nav-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;outline:none}
+.role-viewer{background:var(--teal-bg);color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 24%,transparent);border-radius:16px;font-size:12px;padding:3px 9px}
+#logout,.role-viewer{flex:none}
+@media(max-width:1450px){[data-role=viewer] #save-state:not(.warning){display:none}}
+@media(max-width:1100px){[data-role=viewer] .global-progress{display:none}}
+@media(max-width:535px){
+  [data-role=admin] :is(.global-progress,#save-state:not(.warning)){display:none}
+  [data-role=viewer] #save-state.warning,[data-role=admin] #save-state.warning{position:fixed;bottom:10px;left:10px;z-index:120;background:var(--paper);padding:4px}
+  #logout,#theme{min-width:32px;min-height:36px}
+}
+@media(max-width:355px){[data-role=viewer] #bar .brand span{display:none}}
 .page{width:100%;max-width:1480px;padding:32px clamp(20px,3.3vw,56px) 60px;margin:auto}
 #hint{position:fixed;z-index:1000;bottom:28px;left:50%;transform:translate(-50%,6px);padding:9px 16px;color:var(--paper);background:var(--text);border-radius:7px;pointer-events:none;opacity:0;transition:.15s}
 #hint.shown{opacity:1;transform:translate(-50%,0)}

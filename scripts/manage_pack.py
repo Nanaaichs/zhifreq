@@ -757,7 +757,7 @@ def export(root):
     files.extend(
         f.relative_to(ROOT).as_posix()
         for f in (ROOT / "web").iterdir()
-        if f.suffix in {".js", ".mjs", ".css", ".html", ".svg"}
+        if f.suffix in {".js", ".mjs", ".css", ".html", ".svg", ".webmanifest"}
     )
     files.extend(
         f.relative_to(ROOT).as_posix()

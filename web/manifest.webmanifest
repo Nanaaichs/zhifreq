@@ -1,0 +1,10 @@
+{
+  "name": "知频研读 · Zhifreq",
+  "short_name": "知频研读",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#F7F4EC",
+  "theme_color": "#1945A3",
+  "icons": [{"src": "/web/mark.svg", "sizes": "any", "type": "image/svg+xml"}]
+}
